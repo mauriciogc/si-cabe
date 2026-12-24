@@ -411,7 +411,7 @@ export class Game {
       if (unflipPressed()) this.car.unflip();
     }
     if (!uiTook && backToRoadPressed()) this.resetCar();
-    if (wasPressed('KeyM')) this.audio.radio.toggleMute(); // (music only; works in the pause too)
+    if (wasPressed('KeyM')) this.audio.radio.toggleMute(townLoader.menu); // (music only; works in the pause too)
     if (!uiTook) {
       const r = radioPressed();
       if (r) this.audio.radio.step(r);

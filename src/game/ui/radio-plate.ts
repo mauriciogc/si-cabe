@@ -60,16 +60,16 @@ export class RadioPlate {
       const first = this.seen < 0;
       this.seen = r.version;
       const s = r.playing;
-      this.el.classList.toggle('off', r.mode === 'off');
+      this.el.classList.toggle('off', r.silent);
       this.title.textContent = s ? s.title : 'Radio';
-      this.sub.textContent = s ? r.dialLine : r.mode === 'off' ? 'Apagada' : 'Automática';
+      this.sub.textContent = s ? r.dialLine : r.muted ? 'Silenciada' : r.mode === 'off' ? 'Apagada' : 'Automática';
       if (!first) {
         this.el.classList.remove('bump');
         void this.el.offsetWidth; // (restarts the animation)
         this.el.classList.add('bump');
       }
     }
-    if (r.mode === 'off') return;
+    if (r.silent) return;
     r.eq(this.eq);
     // drums, bass, chords, melody, each bar never quite flat
     for (let i = 0; i < 4; i++) {

@@ -1,5 +1,6 @@
 // La radio (user 2026-12-24): 'Automática' plays the movidas shuffled, 2–3 min each (the player changes whenever
-// they like: N / pad d-pad ← → steps the dial to a fixed station, M mutes / unmutes the music only); a game starts on
+// they like: N / pad d-pad ← → steps the dial to a fixed station, M mutes / unmutes the music only, this game only:
+// not saved, back on in the menus); a game starts on
 // a random one. No zone changes (user: "al final evitamos cambios"). The menus play La Cochera, Modo Arcade's last
 // 15 s Ola Grande from its chorus.
 // Two chips so a change crossfades; the layers follow the van (speed = drums and rhythm, a customer aboard = a
@@ -63,13 +64,13 @@ export class Radio {
   private level = 1;
   private intensity = -1;
   private rider = false;
-  /** the dial's mode before M muted it */
-  private unmuted: RadioMode = 'auto';
+  /** M: the music muted in this game only (not saved; back on in the menus, which always play La Cochera) */
+  muted = false;
 
   constructor() {
     try {
       const m = localStorage.getItem(KEY);
-      if (m === 'auto' || m === 'off' || (m && DIAL.includes(m))) this.mode = m;
+      if (m && DIAL.includes(m)) this.mode = m; // (Apagada isn't kept: a reload brings the music back)
     } catch {
       /* private mode */
     }
@@ -108,16 +109,21 @@ export class Radio {
     this.save();
   }
 
-  /** M: the music off / back to what the dial had. */
-  toggleMute(): void {
-    if (this.mode === 'off') this.mode = this.unmuted;
-    else (this.unmuted = this.mode), (this.mode = 'off');
-    this.save();
+  /** M (in the game and its pause): the music off / on. */
+  toggleMute(menu: boolean): void {
+    if (menu) return;
+    this.muted = !this.muted;
+    this.version++;
+  }
+
+  /** Nothing plays by the player's choice (the dial on Apagada or M). */
+  get silent(): boolean {
+    return this.mode === 'off' || this.muted;
   }
 
   private save(): void {
     try {
-      localStorage.setItem(KEY, this.mode);
+      localStorage.setItem(KEY, this.mode === 'off' ? 'auto' : this.mode);
     } catch {
       /* private mode */
     }
@@ -143,7 +149,10 @@ export class Radio {
   }
 
   update(dt: number, at: RadioAt): void {
-    if (at.menu) this.pick = '';
+    if (at.menu) {
+      this.pick = '';
+      if (this.muted) (this.muted = false), this.version++;
+    }
     else if (this.mode === 'auto' && !at.hold && !at.rush && !at.quiet) {
       this.pickT -= dt;
       if (!this.pick || this.pickT <= 0) {
@@ -155,8 +164,8 @@ export class Radio {
     if (!this.ctx) return;
 
     let want: string | null;
-    if (this.mode === 'off') want = null;
-    else if (at.menu) want = MENU;
+    if (at.menu) want = MENU; // (always: the dial and M are for the game)
+    else if (this.silent) want = null;
     else if (at.hold) want = this.song?.id ?? null;
     else if (at.rush) want = RUSH;
     else if (this.mode === 'auto') want = this.pick || null;
