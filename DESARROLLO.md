@@ -37,6 +37,14 @@ La primera vez, y cada vez que cambia el mapa, Vite **cocina el nivel** en Node 
 | `scripts/` | Revisiones en Node (`city-check`, `bump-check`, `traffic-check`, `perf-bench`…) y el horneado del nivel |
 | `public/` | Íconos, manifest e imagen para redes |
 
+## Sonido
+
+Ningún sonido es un archivo: todo se arma al momento con Web Audio.
+
+- **Efectos:** el choque, los aterrizajes, las monedas, las voces de los clientes, el gato y los sonidos de cada objeto son recetas en el formato de la [Sound Machine](https://neobenjax.github.io/sound-machine-generator/) de [neobenjax](https://github.com/neobenjax), un generador de efectos de sonido hechos solo con código. Cada receta (`src/game/sounds.ts`) es un JSON con capas de tono, ruido o FM, cada una con su envolvente, barrido de tono, filtro y reverb; `src/game/sfx.ts` las toca en el juego. Las que cambian con el golpe (más fuerte, más cuentas, otra nota) son funciones que arman la receta.
+- **Oírlas y afinarlas:** con el [Remote AI Copilot](https://github.com/neobenjax/sound-machine-generator/tree/main/mcp-server) de la Sound Machine, `node scripts/sound-machine.ts <sesión> <nombre> [args] --save` carga una receta en la Sound Machine abierta en el navegador (la sesión es el `sm-…` que muestra) para oírla y ajustarla ahí; lo que se exporta de vuelta se pega tal cual en `sounds.ts`. Necesita el repo de la Sound Machine junto a este (o `SM_DIR`).
+- **Lo que sigue al juego en vivo** no son recetas: el derrape y su rechinido (`audio.ts`), la ambientación de cada lugar (`ambience.ts`) y la radio, con su propio sintetizador de 16 bits (`src/game/music/`).
+
 ## Guardado
 
 Todo vive en el `localStorage` del navegador, sin servidor. Las claves empiezan con `jalon.` (el nombre viejo del juego): `jalon.money.v1` (cartera), `jalon.garage.v1` (cochera), `jalon.bestShift.*` y `jalon.bestArcade.v1` (récords), `jalon.mode.v1` y `jalon.shiftMinutes.v1` (último modo), `jalon.settings.v1` (ajustes). En Ajustes, **Borrar partida** quita el progreso y deja los ajustes.

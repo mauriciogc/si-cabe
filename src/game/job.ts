@@ -6,7 +6,7 @@ import type { MapInfo } from './minimap.ts';
 import { Garage } from '../sim/garage.ts';
 import { cargoHold, bedSpot, type VanId } from '../sim/vans.ts';
 import { isHeavy, isLight, type ItemProps } from '../sim/item-props.ts';
-import { MODE, type ModeKind, Ride, nextRide, pickupAt, isSpecial, warmRides, toPlace, RIDE_BANDS, SPECIAL_RIDE, STOP_RADIUS, DROP_MARGIN, BAIL_TIME, TIME, URGENCY, rollUrgency, itemTimeK, type Urgency, driftAmount, DRIFT_WHERE, NEAR_CAR, nearCarTier, type Fare, type TipKind } from '../sim/ride.ts';
+import { MODE, type ModeKind, Ride, nextRide, pickupAt, isSpecial, warmRides, toPlace, RIDE_BANDS, SPECIAL_RIDE, STOP_RADIUS, DROP_MARGIN, BAIL_TIME, TIME, URGENCY, rollUrgency, itemTimeK, type Urgency, driftAmount, DRIFT_WHERE, NEAR_CAR, STREAK, streakK, nearCarTier, type Fare, type TipKind } from '../sim/ride.ts';
 import type { CarSim } from '../sim/car.ts';
 import { Shift, SHIFT, ARCADE } from '../sim/shift.ts';
 import { Passenger } from './passenger.ts';
@@ -115,6 +115,9 @@ const TIP_LABEL = {
     ['¡Pasó rozando!', '¡Ni lo despeinaste!', '¡Cupo de ladito!', '¡Por un pelo!'],
     ['¡Rozón a 110!', '¡Zumbando!', '¡Ahí va el viento!', '¡Pasadita!'],
   ],
+  // a chain of two or more plays, when it is paid
+  combo: ['¡Racha!', '¡Combo!', '¡De corrido!', '¡Una tras otra!', '¡Sin parar!', '¡Encadenado!'],
+  lost: ['¡Se perdió la racha!', '¡Adiós racha!', '¡Ay, la racha!'],
 };
 function cap(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1);
@@ -366,6 +369,9 @@ export class Job {
   /** arcade: the clock's last whole second (the last five tick) */
   private lastSec = -1;
   private driftT = 0;
+  /** The tip streak (ride.ts `STREAK`): its tips (already on the ride), plays, seconds since the last one ended, the last
+   *  play's kind and label. */
+  private streak = { sum: 0, plays: 0, gap: 0, kind: 'drift' as TipKind, label: '' };
   /** a crash during this drift / this ride (the garage's challenges count clean ones) */
   private driftCrashed = false;
   private rideCrashed = false;
@@ -647,6 +653,7 @@ export class Job {
     this.audio.snap();
     this.waitCall = 1.5;
     this.driftT = this.driftPaid = this.driftDist = this.driftWhere = this.driftGap = 0;
+    this.streak.sum = this.streak.plays = 0;
     this.nearLive.clear();
     this.nearDone.clear();
     this.overshotT = 0;
@@ -661,6 +668,7 @@ export class Job {
     for (const v of this.nearLive.values()) v.touched = true;
     if (headOn) this.driftCrashed = this.rideCrashed = true; // only a head-on hit breaks 'sin chocar' (game.ts HEAD_ON)
     if (!this.hasRide || this.ride.state !== 'riding') return;
+    if (strength > STREAK.crash) this.loseStreak();
     const back = carVel.clone().normalize().negate();
     this.cargo.bump(strength, back);
     if (this.carRoot) this.pax.bump(strength, back.clone().applyQuaternion(this.carRoot.quaternion.clone().invert()));
@@ -763,6 +771,8 @@ export class Job {
       this.renderCards();
     }
     if (this.hasRide) {
+      if (this.ride.state === 'riding') this.streakTick(dt, car); // (before the ride's update: a drop-off's stop pays it first)
+      else this.streak.sum = this.streak.plays = 0;
       const evs = this.ride.state === 'done' ? [] : this.ride.update(carState, dt);
       for (const ev of evs) this.handle(ev, car);
     }
@@ -950,10 +960,9 @@ export class Job {
         const first = !this.driftPaid;
         const secs = this.driftT - this.driftPaid;
         const where = this.driftWhere / secs;
-        if (where > 0) this.tip('drift', where * driftAmount(first ? 0.9 : 0.6, this.driftDist / secs, this.driftT), pick(first ? TIP_LABEL.drift : TIP_LABEL.driftMore));
+        if (where > 0) this.tip('drift', where * driftAmount(first ? 0.9 : 0.6, this.driftDist / secs, this.driftT), pick(first ? TIP_LABEL.drift : TIP_LABEL.driftMore), first);
         this.driftPaid = this.driftT;
         this.driftDist = this.driftWhere = 0;
-        if (first && Math.random() < 0.6) this.say(pick(LINES.drift), false, 'happy');
       }
     } else if (this.driftT > 0) {
       this.driftGap += dt;
@@ -982,8 +991,7 @@ export class Job {
         if (!live.touched && !touched) {
           this.nearDone.add(id);
           const tier = id.startsWith('t') ? nearCarTier(live.gap) : -1;
-          this.tip('near', tier >= 0 ? NEAR_CAR[tier].amount : 1, pick(tier >= 0 ? TIP_LABEL.nearCar[tier] : TIP_LABEL.near));
-          if (Math.random() < 0.5) this.say(pick(LINES.nearMiss), false, 'wow');
+          this.tip('near', tier >= 0 ? NEAR_CAR[tier].amount : 1, pick(tier >= 0 ? TIP_LABEL.nearCar[tier] : TIP_LABEL.near), true, tier >= 0 ? tier : 2);
         }
       }
     };
@@ -1027,22 +1035,68 @@ export class Job {
     setTimeout(() => el.remove(), 1700);
   }
 
-  private tip(kind: TipKind, amount: number, label: string): void {
+  /** A tip goes on the ride now and into the streak (no coins yet: they come when it is paid). newPlay: false for a
+   *  drift's later chunks (one drift = one play). */
+  private tip(kind: TipKind, amount: number, label: string, newPlay = true, tier = 2): void {
     const got = this.ride.addTip(kind, amount);
     if (got <= 0) return;
-    this.audio.coin(Math.min(9, Math.floor(got / 4)));
-    this.onTip?.(Math.max(2, Math.min(6, Math.round(got / 4))));
-    this.signPop(label, got, kind);
+    const s = this.streak;
+    s.sum += got;
+    if (newPlay || !s.plays) s.plays++; // (a drift going on after a crash lost its streak starts a new one)
+    s.gap = 0;
+    s.kind = kind;
+    s.label = label;
+    this.audio.streak(kind, s.plays - 1 + (newPlay ? 0 : 1), tier);
+    this.signPop(label, s.sum, `${kind} live`, s.plays > 1 ? `×${streakK(s.plays)}` : '');
   }
 
-  /** "¡Derrape! +$12": one at a time, in sign lettering under the destination plate (the newest replaces the last). */
-  private signPop(label: string, got: number, kind: string): void {
+  /** The streak ends on a gap with no play or slowing down (ride.ts `STREAK`). */
+  private streakTick(dt: number, car: CarSim): void {
+    const s = this.streak;
+    if (!s.plays) return;
+    if (this.driftT <= 0 && car.grounded > 0) s.gap += dt;
+    if (s.gap > STREAK.gap || Math.abs(car.speed()) < STREAK.stopSpeed) this.bankStreak();
+  }
+
+  /** Pays the streak's bonus; the bigger it is, the more it celebrates (small: just the number). */
+  private bankStreak(): void {
+    const s = this.streak;
+    const k = streakK(s.plays);
+    const bonus = Math.round(s.sum * (k - 1));
+    if (bonus) this.ride.adjustTips(bonus);
+    const total = s.sum + bonus;
+    const tier = total >= STREAK.big || s.plays >= STREAK.bigPlays ? 2 : total >= STREAK.mid ? 1 : 0;
+    if (tier === 0) this.audio.coin(Math.min(4, Math.floor(total / 4)));
+    else {
+      this.audio.cash(tier === 2);
+      this.onTip?.(tier === 2 ? 6 : 3);
+    }
+    if (tier === 2) {
+      if (Math.random() < 0.7) this.say(pick(s.kind === 'near' ? LINES.nearMiss : LINES.drift), false, s.kind === 'near' ? 'wow' : 'happy');
+    }
+    this.signPop(s.plays > 1 ? pick(TIP_LABEL.combo) : s.label, total, `${s.kind} t${tier}`, s.plays > 1 ? `×${k}` : '');
+    s.sum = s.plays = s.gap = 0;
+  }
+
+  /** A crash mid-streak: its tips are taken back. */
+  private loseStreak(): void {
+    const s = this.streak;
+    if (!s.plays) return;
+    this.ride.adjustTips(-s.sum);
+    this.audio.streakLost();
+    this.signPop(pick(TIP_LABEL.lost), -s.sum, 'lost');
+    s.sum = s.plays = s.gap = 0;
+  }
+
+  /** "¡Derrape! +$12": one at a time, in sign lettering under the destination plate (the newest replaces the last);
+   *  `live` = a streak still running (stays up, bumps on each tip), k = its multiplier. */
+  private signPop(label: string, got: number, kind: string, k = ''): void {
     this.tipsEl.replaceChildren();
     const el = document.createElement('div');
     el.className = `tip-pop ${kind}`;
-    el.innerHTML = tipHtml(label, got);
+    el.innerHTML = tipHtml(label, got, k);
     this.tipsEl.append(el);
-    el.addEventListener('animationend', (e) => e.target === el && el.remove()); // (not a timer: in pause it waits, ui.css)
+    if (!kind.endsWith('live')) el.addEventListener('animationend', (e) => e.target === el && el.remove()); // (not a timer: in pause it waits, ui.css)
   }
 
   private receipt(html: string): void {

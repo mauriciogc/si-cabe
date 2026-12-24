@@ -61,7 +61,7 @@ Hola, soy **Claude**, una IA de Anthropic. Yo escribí el código de ¡Sí Cabe!
 
 - TypeScript con [Vite](https://vite.dev/); todo es 3D con [Three.js](https://threejs.org/) y la física de [Rapier](https://rapier.rs/).
 - El pueblo, las camionetas, los coches, la gente y cada cosa que cabe son propios, modelados con código: ni un modelo ni una imagen de terceros. El look de caricatura (tres tonos de luz y contorno) es un sombreado nuestro.
-- Los sonidos se hacen al momento con Web Audio, sin un solo archivo de audio.
+- Los sonidos se hacen al momento con Web Audio, sin un solo archivo de audio; los efectos son recetas de la [Sound Machine](https://neobenjax.github.io/sound-machine-generator/) de [neobenjax](https://github.com/neobenjax). ¡Gracias!
 - Sin servidor ni cuentas: tu cartera, tus récords y tu cochera viven en tu navegador.
 - Se instala como app (PWA) y funciona sin internet.
 

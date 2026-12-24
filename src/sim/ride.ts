@@ -76,6 +76,13 @@ export const DRIFT = { perSec: 8, refSpeed: 20, minK: 0.5, maxK: 1.6, rampSecs: 
 /** Where (user 2026-12-23, "puedes farmear ahí"): off the asphalt (grass, sand, plazas: room to circle forever) a
  *  drift pays × `offRoad`; inside el Estadio's stands (its pitch) nothing. */
 export const DRIFT_WHERE = { offRoad: 0.5, stadium: 0 };
+/** The tip streak (user 2026-12-24: a coin burst every 0.6 s tired): drifts, jumps and near misses chained without a
+ *  crash. Each tip goes on the ride when it happens; the chain pays `step` more per extra play (up to `maxK`) when it
+ *  ends: `gap` s with no play (not while drifting or in the air) or below `stopSpeed` (before a drop-off's stop, 4.5).
+ *  A crash over `crash` loses it. Its pop: a quiet number < `mid`, coins from `mid`, a burst + the customer from `big`
+ *  or `bigPlays` plays. */
+export const STREAK = { gap: 1.6, stopSpeed: 6, step: 0.25, maxK: 2, crash: 0.15, mid: 15, big: 40, bigPlays: 3 };
+export const streakK = (plays: number) => Math.min(STREAK.maxK, 1 + STREAK.step * Math.max(0, plays - 1));
 export function driftAmount(secs: number, speed: number, held: number): number {
   const k = Math.min(DRIFT.maxK, Math.max(DRIFT.minK, speed / DRIFT.refSpeed));
   const ramp = 1 + ((DRIFT.rampMax - 1) * Math.min(held, DRIFT.rampSecs)) / DRIFT.rampSecs;
@@ -259,6 +266,11 @@ export class Ride {
     const t = tipFor(kind, amount);
     this.tips += t;
     return t;
+  }
+
+  /** A streak's bonus (+) or a crashed streak's tips taken back (−). */
+  adjustTips(n: number): void {
+    if (this.state === 'riding') this.tips = Math.max(0, this.tips + n);
   }
 
   update(car: { x: number; z: number; speed: number; airborne: boolean }, dt: number): RideEvent[] {

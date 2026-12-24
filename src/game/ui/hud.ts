@@ -130,7 +130,9 @@ export function signHtml(o: { title: string; rows: [string, string, string?][]; 
 }
 
 /** The little sign-lettering pop for a live tip: "¡Derrape! +$12". */
-export const tipHtml = (label: string, got: number) => `${rot(label, 'ivory')}${rot(`+$${got}`, 'b')}`;
+/** got < 0: a lost streak; k: the streak's multiplier ('' = none) */
+export const tipHtml = (label: string, got: number, k = '') =>
+  `${rot(label, got < 0 ? 'bad' : 'ivory')}${rot(`${got < 0 ? '−' : '+'}$${Math.abs(got)}`, got < 0 ? 'b bad' : 'b')}${k ? rot(k, 'k') : ''}`;
 
 // ---- end of shift: one plate, like the ride HUD's ---------------------------------------------------------
 
