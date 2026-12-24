@@ -7,6 +7,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 import { Spring1 } from './passenger.ts';
 import { mat, pickC, type ItemDef, type ItemRig } from './item-kit.ts';
 import { ITEMS_3 } from './items-2.ts';
+import { ITEMS_4 } from './items-3.ts';
 
 export type { RigInput, ItemRig, LineCat, ItemDef, SfxKind, ItemProps } from './item-kit.ts';
 
@@ -1900,7 +1901,7 @@ export const CART: ItemDef = {
 
 /** Every item: the vitrina and dev's 'siguiente objeto' show them all; rides pick from all of them (user 2026-12-22:
  *  every built item goes into play). */
-export const ITEMS: ItemDef[] = [BEAR, LAMP, SOFA, CAKE, BOWL, FRIDGE, TV, BOXES, PLANT, WASHER, DRESSER, CART, ...ITEMS_3];
+export const ITEMS: ItemDef[] = [BEAR, LAMP, SOFA, CAKE, BOWL, FRIDGE, TV, BOXES, PLANT, WASHER, DRESSER, CART, ...ITEMS_3, ...ITEMS_4];
 
 /** Pick the next item: never the same twice in a row (unless forced from dev). */
 let lastItem: ItemDef | null = null;

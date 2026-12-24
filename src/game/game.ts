@@ -12,9 +12,11 @@ import { YARD_LIFT } from './landmarks.ts';
 import { createRenderer, createScene, buildLevelView } from './view.ts';
 import { buildVanView, disposeVanView, applyVanAnim, type VanView } from './van-model.ts';
 import { VANS, vanTuning, type VanId } from '../sim/vans.ts';
-import { readInput, wasPressed, endFrame, pausePressed, backToRoadPressed, unflipPressed, rumble } from './input.ts';
+import { readInput, wasPressed, endFrame, pausePressed, backToRoadPressed, unflipPressed, rumble, radioPressed } from './input.ts';
 import { Skids } from './fx.ts';
 import { Audio } from './audio.ts';
+import { RUSH_AT, type RadioAt } from './radio.ts';
+import { townLoader } from './town.ts';
 import { Job } from './job.ts';
 import type { ModeKind } from '../sim/ride.ts';
 import { Looks } from './looks.ts';
@@ -106,6 +108,7 @@ export class Game {
   timeScale = 1;
   paused = false;
   private ambAt = { x: 0, y: 0, z: 0, people: 0, quiet: false };
+  private radioAt: RadioAt = { x: 0, z: 0, speed: 0, rider: false, menu: false, rush: false, quiet: false, hold: false };
   /** The start countdown (2026-12-20, user: "3, 2, 1… ¡Vámonos!"): s left; the van is held and the shift clock waits. */
   private countT = 0;
   /** Still in the depot's yard since the shift began (user 2026-12-23: the yard is a safe place; the clock and the
@@ -409,6 +412,10 @@ export class Game {
     }
     if (!uiTook && backToRoadPressed()) this.resetCar();
     if (!uiTook && wasPressed('KeyM')) this.audio.setMuted(!this.audio.muted);
+    if (!uiTook) {
+      const r = radioPressed();
+      if (r) this.audio.radio.step(r);
+    }
     this.input = readInput();
     if (!frozen) {
       this.tickCountdown(rawDt);
@@ -614,6 +621,11 @@ export class Game {
       (amb.x = p.x), (amb.y = p.y), (amb.z = p.z), (amb.quiet = this.paused || this.job.shiftOver);
       amb.people = this.walkers.peopleNear(p.x, p.z, 45);
       this.audio.ambient(rawDt, amb);
+      const ra = this.radioAt, job = this.job;
+      (ra.x = p.x), (ra.z = p.z), (ra.speed = car.speed()), (ra.rider = job.load() !== null);
+      (ra.menu = townLoader.menu), (ra.quiet = amb.quiet), (ra.hold = job.shiftOver);
+      ra.rush = job.mode === 'arcade' && !job.shiftOver && !job.holdClock && job.shift.left() <= RUSH_AT;
+      this.audio.music(rawDt, ra);
     }
     this.audio.engine(car.speed(), this.input.throttle, car.grounded > 0);
     const braking = car.braking && Math.abs(car.speed()) > 5 ? 0.4 + Math.min(0.3, Math.abs(car.speed()) / 80) : 0;

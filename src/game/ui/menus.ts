@@ -16,6 +16,7 @@ import { turnCompass, money } from './hud.ts';
 import { GarageScreen } from './garage.ts';
 import { howtoHtml, HOWTO_KEY, HOWTO_PAGES } from './howto.ts';
 import { townLoader } from '../town.ts';
+import { RadioPlate } from './radio-plate.ts';
 
 /** The start screen / Mi cochera up or not: the page's class, and the tile loader's fast pace (town.ts). */
 const setMenu = (on: boolean) => {
@@ -29,8 +30,8 @@ const SWING_TIME = 1.5;
 type View = 'main' | 'settings' | 'wipe';
 
 const SETTINGS_KEY = 'jalon.settings.v1';
-/** Ajustes' rows: 'Cómo se juega' the fifth, 'Borrar partida' the sixth (focus goes back to them from their plates). */
-const HOWTO_ROW = 4, WIPE_ROW = 5;
+/** Ajustes' rows: 'Cómo se juega' the sixth, 'Borrar partida' the seventh (focus goes back to them from their plates). */
+const HOWTO_ROW = 5, WIPE_ROW = 6;
 /** The pause list's rows that open a plate in its place. */
 const PAUSE_HOWTO = 2, PAUSE_SETTINGS = 3;
 const MINUTES_KEY = 'jalon.shiftMinutes.v1';
@@ -45,15 +46,18 @@ interface Settings {
   volume: number; // 0..10
   voices: number;
   fx: number;
+  /** the radio (user 2026-12-24) */
+  music: number;
   shake: boolean;
 }
-const DEFAULTS: Settings = { volume: 10, voices: 10, fx: 10, shake: true };
+const DEFAULTS: Settings = { volume: 10, voices: 10, fx: 10, music: 8, shake: true };
 // the calibrated mix (audio.ts): the sliders scale these
 const BUS = { voices: 1.7, fx: 1.0, coins: 1.8 };
 
 
 export class Ui {
   private game: Game;
+  private radioPlate: RadioPlate;
   private state: State = 'start';
   private ready = false;
   private root: HTMLElement;
@@ -103,15 +107,9 @@ export class Ui {
       if (b) this.howtoStep(b.dataset.h === 'next' ? 1 : -1);
     });
 
-    // the pause button: a plate with two bars in the HUD's top-right corner
+    // the radio plate in the HUD's top-right corner (user 2026-12-24: it replaces the pause button; Esc / P / Menu pause)
     const hud = document.getElementById('hud')!;
-    const pb = document.createElement('button');
-    pb.className = 'plate pausebtn';
-    pb.title = 'Pausa (Esc)';
-    pb.setAttribute('aria-label', 'Pausa');
-    pb.innerHTML = '<i></i><i></i>';
-    pb.addEventListener('click', () => this.game.setPaused(!this.game.paused));
-    hud.appendChild(pb);
+    this.radioPlate = new RadioPlate(hud, game.audio.radio);
     // the summary's actions (job.ts draws them)
     hud.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sum]');
@@ -217,6 +215,7 @@ export class Ui {
   }
 
   update(dt: number): void {
+    this.radioPlate.update(dt);
     if (this.state === 'garage' && this.game.freeCam) this.closeGarage();
     if (this.state !== 'play' && this.game.freeCam) this.skipMenu();
     this.t += dt;
@@ -615,6 +614,7 @@ export class Ui {
           ${this.sliderRow('volume', 'Volumen general')}
           ${this.sliderRow('voices', 'Voces')}
           ${this.sliderRow('fx', 'Efectos y monedas')}
+          ${this.sliderRow('music', 'Música')}
           <button class="set" data-s="shake"><span class="lbl">Sacudida de cámara</span><span class="sw ${this.settings.shake ? 'on' : ''}"><i></i></span></button>
           <button class="set howto" tabindex="-1"><span class="lbl">Cómo se juega</span></button>
           <button class="set wipe" tabindex="-1"><span class="lbl">Borrar partida</span></button>
@@ -711,7 +711,7 @@ export class Ui {
     location.reload();
   }
 
-  private sliderRow(key: 'volume' | 'voices' | 'fx', label: string): string {
+  private sliderRow(key: 'volume' | 'voices' | 'fx' | 'music', label: string): string {
     const v = this.settings[key];
     return `<button class="set" data-s="${key}"><span class="lbl">${label}</span><span class="seg">${Array.from({ length: 10 }, (_, i) => `<i data-v="${i + 1}" class="${i < v ? 'on' : ''}"></i>`).join('')}</span><span class="val">${v * 10}%</span></button>`;
   }
@@ -831,6 +831,7 @@ export class Ui {
     a.voices = BUS.voices * (s.voices / 10);
     a.fx = BUS.fx * (s.fx / 10);
     a.coins = BUS.coins * (s.fx / 10);
+    a.radio.setLevel(s.music / 10);
     if (!s.shake) this.game.cam.shake = 0;
     else if (this.game.cam.shake === 0) this.game.cam.shake = 1;
   }

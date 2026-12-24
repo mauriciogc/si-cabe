@@ -2,7 +2,7 @@
 // strings, in UI style A · Rótulo plano (user 2026-12-21): small flat deep teal plates, sign lettering only for the moments
 // that matter. job.ts keeps the state and timing; these only decide how it looks.
 import * as THREE from 'three';
-import { ICON, PAD, COMPASS, STAR, rot } from './icons.ts';
+import { ICON, PAD, COMPASS, STAR, HEAVY, LIGHT, rot } from './icons.ts';
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -59,7 +59,7 @@ export function offerHtml(c: CardView | null, secs: number): string {
 
 export type TripView =
   | { kind: 'pick'; who: string; place: string; dist: number; boarding: boolean; bonus: number | null; punctual: number }
-  | { kind: 'ride'; who: string; noun: string; place: string; dist: number; here: boolean; tips: number; free: boolean; mood: 'early' | 'ontime' | 'late'; left: number; bonus: number; bail: number }
+  | { kind: 'ride'; who: string; noun: string; load: 'pesado' | 'ligero' | null; place: string; dist: number; here: boolean; tips: number; free: boolean; mood: 'early' | 'ontime' | 'late'; left: number; bonus: number; bail: number }
   | { kind: 'done'; bailed: boolean };
 
 export function tripHtml(v: TripView): string {
@@ -78,7 +78,9 @@ export function tripHtml(v: TripView): string {
         : `<span class="st pick"><span>para en el aro</span><b>Recoger</b></span>`;
     return `${head}<span class="t"><b>${esc(cap(v.place))}</b><span>recoge a ${esc(cap(v.who))}</span></span>${st}`;
   }
-  const who = `${esc(cap(v.who))} y su ${esc(v.noun)}`;
+  // the load's weight once it rides (user 2026-12-24: the weight is felt at the wheel, so it says so); medium says nothing
+  const load = v.load ? `<i class="kg ${v.load}">${v.load === 'pesado' ? HEAVY : LIGHT}${v.load}</i>` : '';
+  const who = `${esc(cap(v.who))} y su ${esc(v.noun)}${load}`;
   const st = v.here
     ? `<span class="st here"><span>llegaste</span><b>¡Frena!</b></span>`
     : v.free

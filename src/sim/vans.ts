@@ -256,7 +256,7 @@ export function bedSpot(id: VanId, item: string): { z: number; y: number } {
   if (id !== 'larga') return { z: 0, y: 0 };
   const g = VANS.larga.geo;
   if (item === 'piano') return { z: g.wheelZR - g.anchor.z + 0.1, y: 0 };
-  if (['fridge', 'washer', 'jukebox', 'dresser', 'statue'].includes(item)) return { z: 0.6, y: 0 };
-  if (['bear', 'unicorn', 'cart', 'boxes'].includes(item)) return { z: -0.6, y: 0 };
+  if (['fridge', 'washer', 'jukebox', 'dresser', 'statue', 'arcade', 'claw', 'popcorn'].includes(item)) return { z: 0.6, y: 0 };
+  if (['bear', 'unicorn', 'cart', 'boxes', 'pinata', 'xmas'].includes(item)) return { z: -0.6, y: 0 };
   return { z: 0, y: 0 };
 }

@@ -219,3 +219,31 @@ export class Doll {
     this.lastAnchor = { ...anchor };
   }
 }
+
+/** Christmas tree in a bucket: heavy foot, tall soft top (its tiers sway on their own on top of this). */
+export const XMAS_DOLL: DollTuning = { ...DEFAULT_DOLL, standH: 0.28, neck: 1.4, hipK: 360, hipDamp: 14, headK: 50, headDamp: 2.2, rope: 0.4 };
+
+/** Arcade cabinet: tall and heavy like the jukebox, a touch stiffer. */
+export const ARCADE_DOLL: DollTuning = { ...DEFAULT_DOLL, standH: 0.55, neck: 1.0, hipK: 350, hipDamp: 12, headK: 145, headDamp: 5, rope: 0.45 };
+
+/** Giant cactus in a clay pot: heavy pot, tall and fairly stiff (the arms do the waving). */
+export const CACTUS_DOLL: DollTuning = { ...DEFAULT_DOLL, standH: 0.3, neck: 1.25, hipK: 360, hipDamp: 14, headK: 70, headDamp: 3, rope: 0.4 };
+
+/** Motorcycle, lengthwise: low and heavy, fairly stiff (the handlebar and mirrors do the moving). */
+export const MOTO_DOLL: DollTuning = { ...DEFAULT_DOLL, standH: 0.45, neck: 0.8, hipK: 360, hipDamp: 12, headK: 140, headDamp: 5, rope: 0.45 };
+
+/** Claw machine: tall and heavy like the arcade; the claw inside swings on its own. */
+export const CLAW_DOLL: DollTuning = { ...DEFAULT_DOLL, standH: 0.55, neck: 1.0, hipK: 350, hipDamp: 12, headK: 140, headDamp: 5, rope: 0.45 };
+
+/** The big star piñata: weighs nothing, bouncy (it hops and its streamers fly on their own). */
+export const PINATA_DOLL: DollTuning = { ...DEFAULT_DOLL, standH: 0.35, neck: 0.85, hipK: 240, hipDamp: 7, headK: 70, headDamp: 2.4, rope: 0.6 };
+
+/** Rolled rug, lengthwise: low and stiff (its tail past the tailgate does the flopping). */
+export const RUG_DOLL: DollTuning = { ...DEFAULT_DOLL, standH: 0.22, neck: 0.6, hipK: 380, hipDamp: 14, headK: 160, headDamp: 6, rope: 0.4 };
+
+/** Popcorn machine on its cart: medium, a bit top-heavy (the glass box and roof). */
+export const POPCORN_DOLL: DollTuning = { ...DEFAULT_DOLL, standH: 0.4, neck: 1.0, hipK: 320, hipDamp: 11, headK: 100, headDamp: 4, rope: 0.45 };
+
+/** Double bed, lengthwise: big and heavy like the sofa, rocks slowly. */
+export const BED_DOLL: DollTuning = { ...DEFAULT_DOLL, standH: 0.55, neck: 0.9, hipK: 300, hipDamp: 10, headK: 130, headDamp: 5, rope: 0.8 };
+

@@ -82,11 +82,11 @@ function controlsHtml(): string {
   const col = (name: string, now: boolean, g: string[]) =>
     `<div><h3>${name}${now ? '<em>en uso</em>' : ''}</h3>${ROWS.map((r, i) => row(r, g[i])).join('')}</div>`;
   return `<div class="cols">
-    ${col('Teclado', kbNow, [k('W'), k('S'), k('A', 'D'), k('Espacio'), k('E', 'Enter'), k('Q'), k('T'), k('R'), k('M'), k('Esc')])}
-    ${col('Control', !kbNow, [PAD.RT, PAD.LT, PAD.L, PAD.A + PAD.RB, PAD.Y, PAD.B, PAD.VIEW, PAD.VIEW + '<small>mantén</small>', '<small>—</small>', PAD.MENU])}
+    ${col('Teclado', kbNow, [k('W'), k('S'), k('A', 'D'), k('Espacio'), k('E', 'Enter'), k('Q'), k('T'), k('R'), k('N'), k('M'), k('Esc')])}
+    ${col('Control', !kbNow, [PAD.RT, PAD.LT, PAD.L, PAD.A + PAD.RB, PAD.Y, PAD.B, PAD.VIEW, PAD.VIEW + '<small>mantén</small>', PAD.DLR, '<small>—</small>', PAD.MENU])}
   </div>`;
 }
-const ROWS = ['Acelerar', 'Frenar y reversa', 'Girar', 'Derrapar (freno de mano)', 'Tomar el jalón', 'Pedir otro', 'Volver al camino', 'Enderezar', 'Sonido', 'Pausa'];
+const ROWS = ['Acelerar', 'Frenar y reversa', 'Girar', 'Derrapar (freno de mano)', 'Tomar el jalón', 'Pedir otro', 'Volver al camino', 'Enderezar', 'Cambiar estación de radio', 'Sonido', 'Pausa'];
 
 /** `first`: the very first launch (skip / ¡A jalar!); otherwise opened again from the pause or Ajustes (volver / listo). */
 export function howtoHtml(page: number, first: boolean): string {

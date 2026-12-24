@@ -268,6 +268,7 @@ export default defineConfig({
             lab: resolve(dir, 'lab.html'),
             looks: resolve(dir, 'looks.html'),
             models: resolve(dir, 'models.html'),
+            music: resolve(dir, 'music.html'),
           },
     },
   },

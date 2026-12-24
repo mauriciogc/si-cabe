@@ -36,6 +36,7 @@ html { font-size: calc(100vh / 72); }
 .pb.stick { font-size: 1.3rem; }
 .pb.sys { width: 3rem; height: 2.2rem; border-radius: 1.1rem; }
 .pb.sys svg { width: 1.5rem; height: 1.5rem; }
+.pb.dpad { width: 2.8rem; height: 2.8rem; border-radius: .7rem; } .pb.dpad svg { width: 2.2rem; height: 2.2rem; }
 body[data-input='pad'] kbd, body[data-input='kb'] .pb, body[data-input='pad'] .only-kb, body[data-input='kb'] .only-pad { display: none !important; }
 body .ui-howto .cols kbd, body .ui-howto .cols .pb { display: inline-flex !important; }
 
@@ -72,9 +73,23 @@ body.ui-menu #hud { visibility: hidden; }
 #hud .money .stars { display: flex; gap: .3rem; font-size: 1.6rem; color: var(--plate-line); }
 #hud .money .stars .on { color: var(--sun); }
 
-#hud .pausebtn { right: 2.4rem; top: 2.4rem; width: 5rem; height: 5rem; border: 0; padding: 0; cursor: pointer; pointer-events: auto; }
-#hud .pausebtn i { position: absolute; top: 1.4rem; width: .9rem; height: 2.2rem; border-radius: .3rem; background: var(--cream); }
-#hud .pausebtn i:first-child { left: 1.5rem; } #hud .pausebtn i:last-child { right: 1.5rem; }
+/* the radio (user's mockup 2026-12-24; where the pause button was): drawn radio, song, dial line, EQ, the dial's key.
+   No coral shadow: that stays the destination's. Off = only the radio, grey. */
+#hud .radio { right: 2.4rem; top: 2.4rem; height: 5.6rem; display: flex; align-items: center; gap: 1.1rem; padding: 0 1.2rem 0 1rem; pointer-events: auto; }
+#hud .radio svg.rad { width: 4rem; height: 4rem; flex: none; }
+#hud .radio .txt { display: flex; flex-direction: column; line-height: 1; white-space: nowrap; }
+#hud .radio .txt b { max-width: 19rem; overflow: hidden; text-overflow: ellipsis; font-size: 2rem; color: var(--cream); }
+#hud .radio .txt small { margin-top: .35rem; font-size: 1.3rem; letter-spacing: .1em; text-transform: uppercase; color: var(--sun); }
+#hud .radio .eq { display: flex; align-items: flex-end; gap: .3rem; height: 2.8rem; }
+#hud .radio .eq i { width: .6rem; height: 100%; border-radius: .15rem; background: var(--sun); transform-origin: 50% 100%; transform: scaleY(.15); }
+#hud .radio .keys { display: flex; align-items: center; gap: .3rem; }
+#hud .radio.off { padding: 0 1rem; }
+#hud .radio.off :is(.txt, .eq) { display: none; }
+/* never under the destination plate: with no room the song's name goes (radio-plate.ts `fit`) */
+#hud .radio.tight .txt { display: none; }
+#hud .radio.off svg.rad { filter: grayscale(1); opacity: .55; }
+#hud .radio.bump { animation: radbump .45s cubic-bezier(.2,1.6,.4,1); }
+@keyframes radbump { 30% { transform: scale(1.07); } }
 
 /* destination plate (top centre): compass = THE guide, distance, place, who, status */
 #hud .task { left: 50%; top: 2.4rem; transform: translateX(-50%); display: flex; align-items: center; gap: 1.2rem; padding: .7rem 1.8rem .7rem .8rem;
@@ -88,6 +103,9 @@ body.ui-menu #hud { visibility: hidden; }
 #hud .task .t { display: flex; flex-direction: column; min-width: 0; }
 #hud .task .t b { font-size: 2.3rem; line-height: 1.05; overflow: hidden; text-overflow: ellipsis; }
 #hud .task .t span { font-size: 1.5rem; letter-spacing: .1em; text-transform: uppercase; color: var(--plate-sub); overflow: hidden; text-overflow: ellipsis; }
+#hud .task .t .kg { font-style: normal; margin-left: .6rem; padding: .05rem .5rem .05rem .35rem; border-radius: .4rem; background: var(--cream); color: var(--plate); }
+#hud .task .t .kg.pesado { background: var(--coral); color: var(--cream); }
+#hud .task .t .kg .ico { width: 1.15em; height: 1.15em; vertical-align: -.18em; margin-right: .2rem; }
 #hud .task .t em { font-style: normal; color: var(--sun); margin-left: .8rem; }
 #hud .task .st { margin-left: .6rem; padding-left: 1.4rem; border-left: .2rem solid var(--plate-line); display: flex; flex-direction: column; line-height: 1; flex: none; }
 #hud .task .st span { font-size: 1.3rem; letter-spacing: .14em; text-transform: uppercase; }
@@ -328,13 +346,13 @@ body.ui-menu .ui-start.in { display: block; pointer-events: auto; animation: fad
 .ui-start.go .ui-modes { animation: slideleft .26s ease-in forwards; }
 .ui-start.go .ui-wallet { animation: fadeout .26s ease-in forwards; }
 /* Arrancar: the HUD's plates come in while the panel goes and 3·2·1 runs (top ones drop, bottom ones rise) */
-body.hud-in #hud :is(.money, .task, .pausebtn) { animation: hudtop .45s .25s cubic-bezier(.2,1.4,.4,1) both; }
+body.hud-in #hud :is(.money, .task, .radio) { animation: hudtop .45s .25s cubic-bezier(.2,1.4,.4,1) both; }
 body.hud-in #hud :is(.minimap, .speed) { animation: hudbottom .45s .35s cubic-bezier(.2,1.4,.4,1) both; }
 @keyframes hudtop { from { opacity: 0; translate: 0 -3rem; } }
 @keyframes hudbottom { from { opacity: 0; translate: 0 3rem; } }
 @keyframes slideleft { to { transform: translate(-130%, -50%); } }
 @keyframes fadeout { to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .ui-start.go .ui-modes { animation: fadeout .2s forwards; } body.hud-in #hud :is(.money, .task, .pausebtn, .minimap, .speed) { animation: fadein .3s .2s both; } .ui-start .ui-modes .mins b.bump { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ui-start.go .ui-modes { animation: fadeout .2s forwards; } body.hud-in #hud :is(.money, .task, .radio, .minimap, .speed) { animation: fadein .3s .2s both; } #hud .radio.bump { animation: none; } .ui-start .ui-modes .mins b.bump { animation: none; } }
 
 /* pause and Ajustes (user 2026-12-23): centred over a dimmed, blurred scene; a board opened from the pause takes its place */
 body.ui-paused #ui, #ui:has(.ui-board.alone.show) { background: rgba(58,47,42,.4); backdrop-filter: blur(.5rem); }

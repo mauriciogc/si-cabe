@@ -2,12 +2,15 @@
      and dev.html by vite.config.ts (loaderScreen), so it shows before any script or the 3D engine loads. Layout (user 2026-12-23):
      the red van centred, driving on the spot, a progress bar under her, the town's loading lines, the tips below. main.ts / dev.ts drive it with the real load:
      jalonLoader.set(0..1), .done() (she speeds off right, the screen fades). -->
+<link rel="preload" href="/src/game/ui/fonts/barlow600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/src/game/ui/fonts/barlow800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/src/game/ui/fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
 <div id="jl" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
 <style>
-@font-face{font-family:'Shrikhand';src:url(/src/game/ui/fonts/shrikhand.woff2) format('woff2');font-display:block}
-@font-face{font-family:'Barlow Condensed';font-weight:800;src:url(/src/game/ui/fonts/barlow800.woff2) format('woff2');font-display:block}
-@font-face{font-family:'Barlow Condensed';font-weight:600;src:url(/src/game/ui/fonts/barlow600.woff2) format('woff2');font-display:block}
-#jl{position:fixed;inset:0;z-index:50;background:#0e4f56;overflow:hidden;transition:opacity .5s ease .35s;font:800 calc(100vh/72*2) 'Barlow Condensed',sans-serif;color:#fff8e8;--r:calc(100vh/72)}
+@font-face{font-family:'JL Shrikhand';src:url(/src/game/ui/fonts/shrikhand.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'JL Barlow';font-weight:800;src:url(/src/game/ui/fonts/barlow800.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'JL Barlow';font-weight:600;src:url(/src/game/ui/fonts/barlow600.woff2) format('woff2');font-display:swap}
+#jl{position:fixed;inset:0;z-index:50;background:#0e4f56;overflow:hidden;transition:opacity .5s ease .35s;font:800 calc(100vh/72*2) 'JL Barlow','Arial Narrow',sans-serif;color:#fff8e8;--r:calc(100vh/72)}
 #jl.out{opacity:0;pointer-events:none}
 #jl .car{position:absolute;left:50%;top:calc(var(--r)*20);width:calc(var(--r)*26);margin-left:calc(var(--r)*-13);transition:transform .35s ease-out}
 #jl .van{display:block;width:100%;height:auto;animation:jl-bob .32s ease-in-out infinite alternate}
@@ -18,12 +21,12 @@
 #jl .speed i+i{width:80%;margin-left:-30%;animation-delay:.25s}
 #jl .bar{position:absolute;left:50%;top:calc(var(--r)*39);width:calc(var(--r)*60);height:calc(var(--r)*1.6);margin-left:calc(var(--r)*-30);border-radius:calc(var(--r)*.8);background:#2b6f73;overflow:hidden}
 #jl .bar i{display:block;height:100%;width:0;border-radius:inherit;background:#f9c23c;transition:width .3s ease-out}
-#jl .state{position:absolute;left:0;right:0;top:calc(var(--r)*44);text-align:center;font:400 calc(var(--r)*3.4) Shrikhand,serif;color:#f9c23c;white-space:nowrap;text-shadow:.07em .08em 0 #3a2f2a}
+#jl .state{position:absolute;left:0;right:0;top:calc(var(--r)*44);text-align:center;font:400 calc(var(--r)*3.4) 'JL Shrikhand',Georgia,serif;color:#f9c23c;white-space:nowrap;text-shadow:.07em .08em 0 #3a2f2a}
 #jl .tip{position:absolute;left:0;right:0;top:calc(var(--r)*53);text-align:center;font-weight:600;font-size:calc(var(--r)*2.3);letter-spacing:.02em;color:#fff8e8;white-space:nowrap}
 #jl kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;padding:0 .3em;margin:0 .15em;border-radius:.28em;vertical-align:middle;font:inherit;line-height:1;color:#3a2f2a;background:#fff8e8;border:.11em solid #3a2f2a;box-shadow:0 .14em 0 #3a2f2a}
 #jl .pb{display:inline-flex;align-items:center;justify-content:center;gap:.3em;margin:0 .15em;vertical-align:middle}
 #jl .pb i{display:inline-flex;align-items:center;justify-content:center;height:1.4em;min-width:1.9em;padding:0 .35em;border-radius:.7em .7em .3em .3em;font-style:normal;font-size:.8em;color:#fff;background:#2b2b31;border:.11em solid #3a2f2a}
-#jl .pb i.sys{border-radius:.7em;font-size:1em}#jl .pb svg{width:.9em;height:.9em}
+#jl .pb i.sys{border-radius:.7em;font-size:1em}#jl .pb i.b{min-width:1.4em;padding:0;border-radius:50%;background:#e0342e}#jl .pb svg{width:.9em;height:.9em}
 body[data-input='pad'] #jl kbd,#jl .pb{display:none}body[data-input='pad'] #jl .pb{display:inline-flex}
 #jl .tip b{color:#f9c23c;text-transform:uppercase;letter-spacing:.14em;margin-right:.6em;font-size:.75em}
 #jl.go .car{transition:transform .75s cubic-bezier(.55,0,.9,.35)}
@@ -88,14 +91,15 @@ body[data-input='pad'] #jl kbd,#jl .pb{display:none}body[data-input='pad'] #jl .
     'Los derrapes también dejan propina.', 'Pasa rozando un coche a más de 110 y te ganas el ¡Rozón!',
     'Llega antes de tiempo: +30 % y un cliente feliz.', 'Si llegas muy tarde, el cliente se baja… y no paga.',
     'La brújula de arriba siempre apunta a dónde vas.', '¿No te late ningún viaje? Pide otros con [Q].',
-    '¿Te saliste del camino? [T] te regresa.', '¿Volcaste? [R] te endereza.', 'En Libre no hay reloj: pasea a tu ritmo.',
+    '¿Te saliste del camino? [T] te regresa.', '¿Volcaste? [R] te endereza.', '¿No te late la canción? Cambia de estación con [N].', 'En Libre no hay reloj: pasea a tu ritmo.',
     'La lámpara se columpia: frena suave.', 'El gato del sofá tiene opiniones sobre cómo manejas.',
     'Faroles, puestos y mesitas se tumban. Nadie te los cobra.', 'Lo que ganas en cada turno se queda en tu cartera.',
     '¿Que si cabe? ¡Sí cabe! Todo cabe sabiéndolo acomodar.', 'Un refri, un pastel de tres pisos, una pecera… ¿sí cabe? Sí cabe.'];
   var state = el.querySelector('.state'), tip = el.querySelector('.tip span'), shown = -1, ti = Math.floor(Math.random() * TIPS.length);
   // [K] = the key as the menus' key cap, and the pad's button beside it (ui.css shows only the last-used device's)
   var VIEW = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="9" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/><rect x="9" y="10" width="11" height="9" rx="1.5" fill="#2b2b31" stroke="#fff" stroke-width="2"/></svg>';
-  var PADK = { Q: '<i>LB</i>', T: '<i class="sys">' + VIEW + '</i>', R: 'mantén <i class="sys">' + VIEW + '</i>' };
+  var DPAD = '<svg viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#55555c"/><path d="M3 9h6v6H3zM15 9h6v6h-6z" fill="#fff"/></svg>';
+  var PADK = { Q: '<i class="b">B</i>', N: '<i class="sys">' + DPAD + '</i>', T: '<i class="sys">' + VIEW + '</i>', R: 'mantén <i class="sys">' + VIEW + '</i>' };
   function keys(t) { return t.replace(/\[(\w)\]/g, function (_, k) { return '<kbd>' + k + '</kbd><span class="pb">' + PADK[k] + '</span>'; }); }
   tip.innerHTML = keys(TIPS[ti]);
   var tipTimer = setInterval(function () { ti = (ti + 1 + Math.floor(Math.random() * (TIPS.length - 1))) % TIPS.length; tip.innerHTML = keys(TIPS[ti]); }, 4200);

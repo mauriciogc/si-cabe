@@ -1,6 +1,27 @@
 // One delivery: wait → board → ride (against the clock) → drop → paid, or the customer bails.
 // Pure logic, no rendering.
-import { SPOTS, ROADS, PASSENGER_NAMES, routeDist, inZone, type SpotDef } from './level.ts';
+import { SPOTS, ROADS, PASSENGER_NAMES, routeDist, inZone, surfaceY, type SpotDef } from './level.ts';
+
+/** Where the pickup ring goes. A place whose customer waits far from its street point (the beaches' stops on the sand
+ *  track, la Central de Autobuses, el Estadio…: user 2026-12-24, the GPS dotted the beach and the ring sat on the
+ *  street) has it at the place, between its zone and the customer; elsewhere it is the street point itself. */
+const PICK_FAR = 15;
+const pickMemo = new Map<SpotDef, { x: number; y: number; z: number }>();
+export function pickupAt(s: SpotDef): { x: number; y: number; z: number } {
+  let p = pickMemo.get(s);
+  if (!p) {
+    if (Math.hypot(s.curb.x - s.x, s.curb.z - s.z) < PICK_FAR) p = { x: s.x, y: s.y, z: s.z };
+    else {
+      // (a customer standing in their zone's middle: the ring 5 m off them, toward the street)
+      const gz = Math.hypot(s.curb.x - s.zone.x, s.curb.z - s.zone.z), gs = Math.hypot(s.x - s.curb.x, s.z - s.curb.z);
+      const x = gz > 1 ? s.zone.x + (s.curb.x - s.zone.x) * 0.4 : s.curb.x + ((s.x - s.curb.x) / gs) * 5;
+      const z = gz > 1 ? s.zone.z + (s.curb.z - s.zone.z) * 0.4 : s.curb.z + ((s.z - s.curb.z) / gs) * 5;
+      p = { x, y: surfaceY(x, z), z };
+    }
+    pickMemo.set(s, p);
+  }
+  return p;
+}
 
 export type RideState = 'waiting' | 'boarding' | 'riding' | 'dropping' | 'bailing' | 'done';
 export type RideEvent =
@@ -243,12 +264,12 @@ export class Ride {
   update(car: { x: number; z: number; speed: number; airborne: boolean }, dt: number): RideEvent[] {
     this.stateT += dt;
     const ev: RideEvent[] = [];
-    const distTo = (s: SpotDef) => Math.hypot(car.x - s.x, car.z - s.z);
+    const distTo = (s: { x: number; z: number }) => Math.hypot(car.x - s.x, car.z - s.z);
     const stopped = Math.abs(car.speed) < STOP_SPEED && !car.airborne;
     switch (this.state) {
       case 'waiting':
         this.pickTime += dt;
-        if (distTo(this.from) < this.pickupRadius && stopped) {
+        if (distTo(pickupAt(this.from)) < this.pickupRadius && stopped) {
           if (this.pickLeft() >= 0) this.punctual = this.pickBonus;
           this.go('boarding', ev, 'board-start');
         }

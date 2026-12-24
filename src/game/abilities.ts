@@ -16,8 +16,10 @@
 //    eased in/out over about a second when loading or unloading.
 //  · La Larga, Caja extendida, and every trabajadora's hold on the load: the doll (vans.ts `cargoHold`, `bedSpot`).
 //  · La Serrana, Fuerza serrana: in her tuning (full pull uphill, more engine braking downhill, hill hold).
-// The weight penalty (user 2026-12-22, every van, small): a heavy load takes up to 12 % of the acceleration (piano and
-// statue −12 %, fridge −10.5 %, the bear nothing), eased in the same way.
+// The load (user 2026-12-22, every van, small; 2026-12-24 "que se sienta al manejar", ligeramente): a heavy load takes up
+// to 12 % of the acceleration (piano and statue −12 %, fridge −10.5 %, the bear nothing), 3 % of the top speed, 10 % of
+// the brakes and 8 % of how fast the yaw follows the wheel; a tall load (props.cog) adds up to 6 % to that laziness,
+// by its weight. Fragile does nothing here (user: nothing breaks). Eased in the same way.
 import type { VanId } from '../sim/vans.ts';
 import type { ItemProps } from '../sim/item-props.ts';
 import type { CarInput } from '../sim/car.ts';
@@ -28,10 +30,12 @@ const SAND = { top: 0.75, accel: 0.8 };
 const GRASS = { top: 0.85, accel: 0.85 };
 const CHISPA = { still: 1, time: 1.2, accel: 1.2, cool: 6 };
 const CENTELLA = { frac: 0.85, steer: 0.25, time: 4, top: 1.11, accel: 1.15, dropSteer: 0.6, dropFrac: 0.6 };
-const WEIGHT = { max: 0.12, from: 2, carguera: 0.2 };
+const WEIGHT = { max: 0.12, top: 0.03, brake: 0.1, steer: 0.08, tall: 0.06, from: 2, carguera: 0.2 };
 const LIGERA = { empty: 0.2, light: 0.1, medium: 0.05 };
-/** the weight penalty for a load (0..WEIGHT.max) */
-export const weightPenalty = (p: ItemProps | null) => (p ? WEIGHT.max * Math.min(1, Math.max(0, (p.weight - WEIGHT.from) / (10 - WEIGHT.from))) : 0);
+/** 0 (light or nothing) … 1 (piano, statue) */
+const heft = (p: ItemProps | null) => (p ? Math.min(1, Math.max(0, (p.weight - WEIGHT.from) / (10 - WEIGHT.from))) : 0);
+/** 0 … 1: how much a tall heavy load leans on the turns */
+const tall = (p: ItemProps | null) => (p ? heft(p) * Math.min(1, Math.max(0, (p.cog - 5) / 5)) : 0);
 /** La Ligera's Caja vacía for a load */
 export const ligeraBonus = (p: ItemProps | null) => (!p ? LIGERA.empty : p.weight <= 3 ? LIGERA.light : p.weight <= 6 ? LIGERA.medium : 0);
 const TROMPO = { minSpeed: 30 / 3.6, slip: 0.2, levels: [0.7, 1.5, 2.5], boost: [0.1, 0.18, 0.25], time: [0.6, 1, 1.4] };
@@ -63,7 +67,8 @@ export class Abilities {
   private turboP = 0;
   private crashed = false;
   // the load's eased effects (weight penalty, La Ligera's bonus)
-  private penalty = 0;
+  private heft = 0;
+  private tall = 0;
   private bonus = -1;
 
   /** Drift smoke tint while La Trompo charges (null: the usual cream). */
@@ -87,16 +92,19 @@ export class Abilities {
     this.van = van;
     this.stillT = this.chispaT = this.chispaCool = this.windT = this.charge = this.turboT = this.turboP = 0;
     this.windOn = false;
-    this.penalty = 0;
+    this.heft = this.tall = 0;
     this.bonus = -1;
   }
 
   /** This step's multipliers for car.ts. */
-  step(dt: number, car: CarView, input: CarInput, ground: 'sand' | 'grass' | null, load: ItemProps | null): { top: number; accel: number } {
+  step(dt: number, car: CarView, input: CarInput, ground: 'sand' | 'grass' | null, load: ItemProps | null): { top: number; accel: number; brake: number; steer: number } {
     let top = 1, accel = 1;
-    const ease = Math.min(1, dt * 1.5);
-    this.penalty += (weightPenalty(load) * (this.van === 'carguera' ? WEIGHT.carguera : 1) - this.penalty) * ease;
-    accel *= 1 - this.penalty;
+    const ease = Math.min(1, dt * 1.5), k = this.van === 'carguera' ? WEIGHT.carguera : 1;
+    this.heft += (heft(load) * k - this.heft) * ease;
+    this.tall += (tall(load) * k - this.tall) * ease;
+    accel *= 1 - WEIGHT.max * this.heft;
+    top *= 1 - WEIGHT.top * this.heft;
+    const brake = 1 - WEIGHT.brake * this.heft, steer = 1 - WEIGHT.steer * this.heft - WEIGHT.tall * this.tall;
     if (this.van === 'ligera') {
       const b = ligeraBonus(load);
       this.bonus = this.bonus < 0 ? b : this.bonus + (b - this.bonus) * ease;
@@ -158,6 +166,6 @@ export class Abilities {
         }
       }
     }
-    return { top, accel };
+    return { top, accel, brake, steer };
   }
 }

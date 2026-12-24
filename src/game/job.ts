@@ -5,8 +5,8 @@ import { BLOCKS, LANDMARKS, hillPlace, propRadius, nearestMass, nearRoad, surfac
 import type { MapInfo } from './minimap.ts';
 import { Garage } from '../sim/garage.ts';
 import { cargoHold, bedSpot, type VanId } from '../sim/vans.ts';
-import type { ItemProps } from '../sim/item-props.ts';
-import { MODE, type ModeKind, Ride, nextRide, isSpecial, warmRides, toPlace, RIDE_BANDS, SPECIAL_RIDE, STOP_RADIUS, DROP_MARGIN, BAIL_TIME, TIME, URGENCY, rollUrgency, itemTimeK, type Urgency, driftAmount, DRIFT_WHERE, NEAR_CAR, nearCarTier, type Fare, type TipKind } from '../sim/ride.ts';
+import { isHeavy, isLight, type ItemProps } from '../sim/item-props.ts';
+import { MODE, type ModeKind, Ride, nextRide, pickupAt, isSpecial, warmRides, toPlace, RIDE_BANDS, SPECIAL_RIDE, STOP_RADIUS, DROP_MARGIN, BAIL_TIME, TIME, URGENCY, rollUrgency, itemTimeK, type Urgency, driftAmount, DRIFT_WHERE, NEAR_CAR, nearCarTier, type Fare, type TipKind } from '../sim/ride.ts';
 import type { CarSim } from '../sim/car.ts';
 import { Shift, SHIFT, ARCADE } from '../sim/shift.ts';
 import { Passenger } from './passenger.ts';
@@ -630,15 +630,16 @@ export class Job {
       this.bubbleFace.style.backgroundImage = `url(${url})`;
       this.bubbleFace.classList.add('pic');
     });
-    this.pax.setWaiting(cb.x - ax * (itemR < 1 ? 0.9 : 1.4), cb.z - az * (itemR < 1 ? 0.9 : 1.4), { x: f.x, z: f.z }, { x: cb.x + ax * 1.3, z: cb.z + az * 1.3, r: itemR });
+    this.pax.setWaiting(cb.x - ax * (itemR < 1 ? 0.9 : 1.4), cb.z - az * (itemR < 1 ? 0.9 : 1.4), pickupAt(f), { x: cb.x + ax * 1.3, z: cb.z + az * 1.3, r: itemR });
     this.cargo = new Cargo(this.scene, c.item);
     this.cargo.setWaiting(cb.x + ax * 1.3, cb.z + az * 1.3);
     ride.setTerms(c.urgency, itemTimeK(c.item.props), c.special);
     this.rideSkips = 0;
     this.rideClosed = false;
     ride.pickupRadius = PICKUP_RADIUS;
-    ride.startPickup(Math.hypot(f.x - this.carAt.x, f.z - this.carAt.z));
-    this.marker.set(ride.from, true, STOP_COLOR, PICKUP_RADIUS);
+    const pk = pickupAt(f);
+    ride.startPickup(Math.hypot(pk.x - this.carAt.x, pk.z - this.carAt.z));
+    this.marker.set({ ...f, ...pk }, true, STOP_COLOR, PICKUP_RADIUS);
     this.ride = ride;
     this.hasRide = true;
     this.lastName = ride.name;
@@ -774,7 +775,7 @@ export class Job {
     // waiting passenger calls out now and then when you're near-ish
     if (this.hasRide && this.ride.state === 'waiting') {
       this.waitCall -= dt;
-      const d = Math.hypot(p.x - this.ride.from.x, p.z - this.ride.from.z);
+      const pk = pickupAt(this.ride.from), d = Math.hypot(p.x - pk.x, p.z - pk.z);
       if (this.waitCall < 0 && d < 45) {
         this.say(pick(this.L('wait')), false);
         this.waitCall = 4 + Math.random() * 3;
@@ -1093,7 +1094,7 @@ export class Job {
     const r = this.ride;
     const st = this.hasRide ? r.state : 'done';
     if (st === 'waiting' || st === 'boarding') {
-      const g = r.from;
+      const g = pickupAt(r.from);
       this.guide = { x: g.x, y: g.y, z: g.z, d: Math.hypot(g.x - cp.x, g.z - cp.z), color: STOP_COLOR, drop: false, here: false };
     } else if (st === 'riding') {
       const z = r.to.zone;
@@ -1149,7 +1150,7 @@ export class Job {
       return;
     }
     el.innerHTML = c
-      ? offerHtml({ to: c.ride.to.name, css: cardTier(c).css, dist: c.ride.dist, urgency: c.urgency, special: c.special, pickup: Math.hypot(c.ride.from.x - this.carAt.x, c.ride.from.z - this.carAt.z), after: this.hasRide }, OFFER.time)
+      ? offerHtml({ to: c.ride.to.name, css: cardTier(c).css, dist: c.ride.dist, urgency: c.urgency, special: c.special, pickup: Math.hypot(pickupAt(c.ride.from).x - this.carAt.x, pickupAt(c.ride.from).z - this.carAt.z), after: this.hasRide }, OFFER.time)
       : q
         ? offerHtml({ to: q.ride.to.name, css: cardTier(q).css, dist: q.ride.dist, urgency: q.urgency, special: q.special, queued: true }, 0)
         : offerHtml(null, 0);
@@ -1187,7 +1188,7 @@ export class Job {
     const r = this.ride;
     if (!this.hasRide) return '';
     const g = this.guide;
-    const base = { who: r.name, noun: this.cargo.def.n, dist: g?.d ?? 0 };
+    const pr = this.cargo.def.props, base = { who: r.name, noun: this.cargo.def.n, load: isHeavy(pr) ? 'pesado' as const : isLight(pr) ? 'ligero' as const : null, dist: g?.d ?? 0 };
     if (r.state === 'waiting' || r.state === 'boarding')
       return tripHtml({ kind: 'pick', who: r.name, dist: base.dist, place: r.from.name, boarding: r.state === 'boarding', bonus: r.free ? null : r.pickLeft(), punctual: r.punctual });
     if (r.state === 'riding')

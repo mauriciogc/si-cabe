@@ -112,13 +112,13 @@ export interface Character {
 export const CHARACTERS: Character[] = [
   {
     id: 'beto', name: 'Beto', personality: 'alegre', desc: 'Alegre y distraído',
-    moves: ['televisión', 'consola'], items: ['lamp', 'bear', 'fridge', 'tv', 'jukebox', 'gumball'],
+    moves: ['televisión', 'consola'], items: ['lamp', 'bear', 'fridge', 'tv', 'jukebox', 'gumball', 'arcade', 'claw', 'popcorn'],
     recipe: { build: 'average', height: 'mid', skin: 1, hair: 'tuft', hairColor: 0x5a3424, top: 'tee', topColor: 0x2fb3a6,
       bottom: 'shorts', bottomColor: 0x3d3f8f, shoeColor: 0xf6f0e4, acc: [], idle: 'calm' },
   },
   {
     id: 'chayito', name: 'Doña Chayito', personality: 'platicadora', desc: 'Cariñosa y platicadora',
-    moves: ['mecedora', 'ropero'], items: ['lamp', 'sofa', 'cake', 'piano', 'tub', 'dresser'],
+    moves: ['mecedora', 'ropero'], items: ['lamp', 'sofa', 'cake', 'piano', 'tub', 'dresser', 'xmas', 'pinata', 'rug', 'bed'],
     recipe: { build: 'round', height: 'short', skin: 1, hair: 'bun', hairColor: 0xc2c2c8, hairBand: 0xb592dc, top: 'cardigan', topColor: 0xf3877a, top2: 0xb796e0,
       bottom: 'skirt', bottomColor: 0xb796e0, shoeColor: 0x6a3e28, acc: [{ kind: 'glasses', color: 0x5a3426 }], idle: 'hands' },
   },
@@ -131,25 +131,25 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: 'lupita', name: 'Lupita', personality: 'entusiasta', desc: 'Florista entusiasta',
-    moves: ['macetas', 'plantas'], items: ['lamp', 'bear', 'plant', 'unicorn'],
+    moves: ['macetas', 'plantas'], items: ['lamp', 'bear', 'plant', 'unicorn', 'cactus'],
     recipe: { build: 'average', height: 'mid', skin: 1, hair: 'highBun', hairColor: 0x3e2620, hairBand: 0xf0705e, top: 'apron', topColor: 0xf3877a, top2: 0x4b9a52,
       bottom: 'trousers', bottomColor: 0x34498f, shoeColor: 0x6a3e28, acc: [{ kind: 'earrings', color: GOLD }], idle: 'relaxed' },
   },
   {
     id: 'nico', name: 'Nico', personality: 'apurado', desc: 'Siempre lleva prisa',
-    moves: ['cajas', 'paquetes'], items: ['bear', 'lamp', 'boxes', 'washer'],
+    moves: ['cajas', 'paquetes'], items: ['bear', 'lamp', 'boxes', 'washer', 'bed'],
     recipe: { build: 'slim', height: 'short', skin: 0, hair: 'short', hairColor: 0x5a3424, top: 'hoodie', topColor: 0xf9a13a,
       bottom: 'trousers', bottomColor: 0x2c3f86, shoeColor: 0xf6f0e4, acc: [{ kind: 'cap', color: 0xf57f2e }], idle: 'fidget' },
   },
   {
     id: 'chuy', name: 'Don Chuy', personality: 'bonachon', desc: 'Panadero bonachón',
-    moves: ['horno', 'vitrina'], items: ['sofa', 'bear', 'cake', 'melons', 'cart'],
+    moves: ['horno', 'vitrina'], items: ['sofa', 'bear', 'cake', 'melons', 'cart', 'xmas', 'pinata', 'popcorn'],
     recipe: { build: 'round', height: 'mid', skin: 0, hair: 'short', hairColor: 0x4a2c20, top: 'apron', topColor: 0xf6f1e8, top2: 0xd5473f,
       bottom: 'trousers', bottomColor: 0x5a3a2c, shoeColor: 0x4a2e22, moustache: true, acc: [{ kind: 'chefHat', color: 0xf8f4ec }], idle: 'hands' },
   },
   {
     id: 'valentina', name: 'Valentina', personality: 'aventurera', desc: 'Turista aventurera',
-    moves: ['maletas', 'sombrillas'], items: ['bear', 'lamp', 'bowl', 'unicorn', 'jukebox'],
+    moves: ['maletas', 'sombrillas'], items: ['bear', 'lamp', 'bowl', 'unicorn', 'jukebox', 'cactus', 'claw'],
     recipe: { build: 'slim', height: 'tall', skin: 1, hair: 'bob', hairColor: 0x4a2c22, top: 'dress', topColor: 0x2fbcae,
       bottom: 'skirt', bottomColor: 0x2fbcae, shoeColor: 0xf6f0e4,
       acc: [
@@ -161,14 +161,14 @@ export const CHARACTERS: Character[] = [
   },
   {
     id: 'ramon', name: 'Don Ramón', personality: 'elegante', desc: 'Tranquilo y elegante',
-    moves: ['escritorio', 'antigüedades'], items: ['lamp', 'sofa', 'piano', 'statue'],
+    moves: ['escritorio', 'antigüedades'], items: ['lamp', 'sofa', 'piano', 'statue', 'rug'],
     recipe: { build: 'average', height: 'tall', skin: 2, hair: 'sides', hairColor: 0xb8b8be, top: 'guayabera', topColor: 0xa6e2c2, top2: 0xe6f7ec,
       bottom: 'trousers', bottomColor: 0xd9c49a, shoeColor: 0x6a3e28, moustache: true,
       acc: [{ kind: 'panama', color: 0xf5ead0, color2: 0x2e2624 }], idle: 'back' },
   },
   {
     id: 'lola', name: 'Lola', personality: 'independiente', desc: 'Mecánica independiente',
-    moves: ['herramientas', 'llantas'], items: ['bear', 'sofa', 'fridge', 'washer', 'statue', 'gumball'],
+    moves: ['herramientas', 'llantas'], items: ['bear', 'sofa', 'fridge', 'washer', 'statue', 'gumball', 'arcade', 'moto'],
     recipe: { build: 'slim', height: 'short', skin: 1, hair: 'bob', hairColor: 0x4a2c22, top: 'overalls', topColor: 0xf8d23e, top2: 0x2f4fb4,
       bottom: 'trousers', bottomColor: 0x2f4fb4, shoeColor: 0x6a3e28, acc: [{ kind: 'bandana', color: 0xe23e36 }], idle: 'hips' },
   },

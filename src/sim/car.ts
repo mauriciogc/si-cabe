@@ -227,7 +227,7 @@ export class CarSim {
 
   /** Call once per fixed step, before world.step(). */
   /** This step's multipliers from the vans' abilities and the sand (game/abilities.ts); the tuning is never changed. */
-  boost = { top: 1, accel: 1 };
+  boost = { top: 1, accel: 1, brake: 1, steer: 1 };
 
   /** An instant push along the heading (La Trompo's turbo). */
   push(dv: number): void {
@@ -255,10 +255,10 @@ export class CarSim {
     let force = 0;
     const thr = input.throttle;
     if (thr > 0) {
-      if (speed < -1) force = t.brakeForce * thr;
+      if (speed < -1) force = t.brakeForce * this.boost.brake * thr;
       else if (speed < top) force = t.engineForce * this.boost.accel * thr * (1 - 0.5 * (speed / top) ** 2);
     } else if (thr < 0) {
-      if (speed > 1) force = t.brakeForce * thr;
+      if (speed > 1) force = t.brakeForce * this.boost.brake * thr;
       else if (speed > -t.reverseTopSpeed) force = t.reverseForce * thr;
     }
     for (let i = 0; i < 4; i++) v.setWheelEngineForce(i, force / 4);
@@ -297,7 +297,7 @@ export class CarSim {
       const speedFactor = clamp(absSpeed / 5, 0, 1);
       const boost = hb ? t.handbrakeYawBoost : 1;
       const desiredYaw = -input.steer * t.yawRate * speedFactor * dir * boost;
-      const a = 1 - Math.exp(-t.yawAssist * dt);
+      const a = 1 - Math.exp(-t.yawAssist * this.boost.steer * dt);
       // yaw around the car's up axis
       const curYaw = av.x * up.x + av.y * up.y + av.z * up.z;
       const dYaw = (desiredYaw - curYaw) * a;

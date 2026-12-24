@@ -71,6 +71,14 @@ export function offerNextPressed(): boolean {
   return wasPressed('KeyQ') || (!!padNow[1] && !padPrev[1]);
 }
 
+/** The radio's dial (user 2026-12-24): N next (Shift+N back), or the pad's d-pad → / ←. 0 = nothing. */
+export function radioPressed(): 1 | -1 | 0 {
+  if (wasPressed('KeyN')) return down('ShiftLeft', 'ShiftRight') ? -1 : 1;
+  if (padNow[15] && !padPrev[15]) return 1;
+  if (padNow[14] && !padPrev[14]) return -1;
+  return 0;
+}
+
 export function endFrame(dt = 1 / 60): void {
   pressed.clear();
   padPrev = padNow;

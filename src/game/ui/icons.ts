@@ -24,6 +24,11 @@ export const LOCK = '<svg class="ico" viewBox="0 0 24 28" aria-hidden="true"><pa
 export const CHECK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13.5 9.5 19 20.5 5.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 export const COIN = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#f9c23c" stroke="#3a2f2a" stroke-width="2.4"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#d99a1e" stroke-width="2.2"/></svg>';
 
+/** The load's weight on the trip plate (hud.ts): a cast-iron weight with its handle (pesado) and a feather (ligero),
+ *  flat in currentColor. */
+export const HEAVY = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9.5V7.2a3.5 3.5 0 0 1 7 0v2.3" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M6.3 9h11.4l3 11.2q.3 1.3-1 1.3H4.3q-1.3 0-1-1.3z" fill="currentColor"/></svg>';
+export const LIGHT = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 3.5C11 4 6.5 9.5 6 17l3.2-1.6C15 13.5 18.5 9 19.5 3.5z" fill="currentColor"/><path d="M4 21 13.5 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
 /** A little pickup in side view for Mi cochera's tiles: the body in currentColor (each van's own paint), cream glass,
  *  ink tyres. */
 /** Its inside (40 × 24 units), for drawings that place it themselves (the how-to-play pictures). */
@@ -45,8 +50,10 @@ export const CHEV = '<svg class="chev" viewBox="0 0 16 24" aria-hidden="true"><p
  *  only (ui.css + input.ts `device`). */
 const VIEW = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="11" height="9" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/><rect x="9" y="10" width="11" height="9" rx="1.5" fill="#2b2b31" stroke="#fff" stroke-width="2"/></svg>';
 const MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
+/** The d-pad with its left and right arms lit (the radio's dial). */
+const DPAD_LR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#55555c"/><path d="M3 9h6v6H3zM15 9h6v6h-6z" fill="#fff"/></svg>';
 export const PAD: Record<string, string> = {
   A: '<span class="pb a">A</span>', B: '<span class="pb b">B</span>', X: '<span class="pb x">X</span>', Y: '<span class="pb y">Y</span>',
   LB: '<span class="pb bump">LB</span>', RB: '<span class="pb bump">RB</span>', LT: '<span class="pb bump">LT</span>', RT: '<span class="pb bump">RT</span>',
-  L: '<span class="pb stick">L</span>', R: '<span class="pb stick">R</span>', DPAD: '<span class="pb stick">✚</span>', VIEW: `<span class="pb sys">${VIEW}</span>`, MENU: `<span class="pb sys">${MENU}</span>`,
+  L: '<span class="pb stick">L</span>', R: '<span class="pb stick">R</span>', DPAD: '<span class="pb stick">✚</span>', VIEW: `<span class="pb sys">${VIEW}</span>`, DLR: `<span class="pb sys dpad">${DPAD_LR}</span>`, MENU: `<span class="pb sys">${MENU}</span>`,
 };

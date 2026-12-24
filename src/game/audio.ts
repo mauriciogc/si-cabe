@@ -1,5 +1,7 @@
-// Tiny synthesized audio: engine hum, skid hiss, crash thump, landing boing; the places' ambience (ambience.ts).
+// Tiny synthesized audio: engine hum, skid hiss, crash thump, landing boing; the places' ambience (ambience.ts);
+// the radio's music (radio.ts).
 import { Ambience, type AmbientAt } from './ambience.ts';
+import { Radio, type RadioAt } from './radio.ts';
 export class Audio {
   private ctx: AudioContext | null = null;
   private engOsc1!: OscillatorNode;
@@ -24,6 +26,8 @@ export class Audio {
   coins = 1.8;
   private out!: AudioNode;
   private amb: Ambience | null = null;
+  /** The music (exists before the audio starts: the HUD and the settings read it). */
+  readonly radio = new Radio();
 
   /** Must be called from a user gesture. */
   start(): void {
@@ -79,6 +83,7 @@ export class Audio {
     skid.connect(bp).connect(this.skidGain).connect(this.master);
     skid.start();
     this.amb = new Ambience(ctx, this.noise, this.master, this.master, comp);
+    this.radio.attach(ctx, this.master);
 
     // tyre squeal: a wobbly tone on top of the hiss
     this.squealOsc = ctx.createOscillator();
@@ -114,6 +119,11 @@ export class Audio {
   /** The places' sound around the van (sea, townsfolk, el Estadio, parks, hilltops, roofs). */
   ambient(dt: number, at: AmbientAt): void {
     this.amb?.update(dt, at);
+  }
+
+  /** The radio: which song by where the van is, its layers by speed and the customer. */
+  music(dt: number, at: RadioAt): void {
+    this.radio.update(dt, at);
   }
 
   engine(speed: number, throttle: number, grounded: boolean): void {
@@ -265,6 +275,7 @@ export class Audio {
     this.duck.gain.cancelScheduledValues(t0);
     this.duck.gain.setTargetAtTime(0.35, t0, 0.03);
     this.duck.gain.setTargetAtTime(1, end + 0.1, 0.25);
+    this.radio.duck(end);
     for (let i = 0; i < n; i++) {
       const at = t0 + i * 0.085;
       const f = base * (0.8 + Math.random() * 0.5) * (excited ? 1 + i * 0.04 : 1);
@@ -624,6 +635,113 @@ export class Audio {
       const at = t + 0.06 + k * 0.16;
       this.tone(f, at, 0.1, 'square', 0.03 + s * 0.02, f * 0.7);
       this.tone(f * 0.5, at, 0.1, 'triangle', 0.05 + s * 0.03, f * 0.4);
+    }
+  }
+
+  /** Christmas tree: sleigh bells (a quick shower of high little bells); a bauble bouncing on the bed: "tin-tin". */
+  jingle(strength: number, drop = false): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const s = Math.min(1, strength);
+    for (let k = 0; k < 6 + Math.round(s * 8); k++) {
+      const f = 2600 + Math.random() * 2200, at = t + Math.random() * 0.28;
+      this.tone(f, at, 0.07, 'sine', 0.025 + s * 0.02);
+      this.tone(f * 1.48, at, 0.04, 'sine', 0.012);
+    }
+    if (drop) [0.18, 0.36, 0.48].forEach((d, k) => this.tone(2093, t + d, 0.12, 'triangle', 0.06 / (k + 1), 2000));
+  }
+
+  /** Arcade cabinet, chiptune: insert coin on boarding, a falling "game over" on knocks, a power-up in the air, a coin
+   *  "bling" on landings. */
+  arcade(kind: 'hit' | 'land' | 'board' | 'air', strength: number): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const s = Math.min(1, strength);
+    const v = 0.035 + s * 0.02;
+    if (kind === 'board') [523, 659, 784, 1047].forEach((f, k) => this.tone(f, t + k * 0.07, 0.08, 'square', v));
+    else if (kind === 'hit') [392, 330, 262, 196].forEach((f, k) => this.tone(f, t + k * 0.13, 0.14, 'square', v, f * 0.94));
+    else if (kind === 'air') this.tone(300, t, 0.4, 'square', v, 1400);
+    else [988, 1319].forEach((f, k) => this.tone(f, t + k * 0.08, k ? 0.3 : 0.08, 'square', v));
+  }
+
+  /** Giant cactus: the clay pot's hollow "tok" on the bed; the sombrero's flap when it hops off. */
+  clay(strength: number, flap = false): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const s = Math.min(1, strength);
+    this.tone(210 + Math.random() * 40, t, 0.12, 'triangle', 0.16 + s * 0.12, 150);
+    this.tone(640, t, 0.04, 'sine', 0.03 + s * 0.03, 480);
+    if (flap) for (let k = 0; k < 3; k++) this.hiss(t + 0.06 + k * 0.08, 0.07, 900, 1400, 1.2, 0.06);
+  }
+
+  /** Motorcycle: a "mec-mec" horn on boarding and landings, a backfire pop and a rattle on knocks, a rev in the air. */
+  moto(kind: 'hit' | 'land' | 'board' | 'air', strength: number): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const s = Math.min(1, strength);
+    if (kind === 'board' || kind === 'land') [0, 0.17].forEach((d) => (this.tone(415, t + d, 0.12, 'square', 0.05 + s * 0.02), this.tone(523, t + d, 0.12, 'square', 0.035)));
+    else if (kind === 'hit') {
+      this.hiss(t, 0.09, 600, 200, 0.8, 0.2 + s * 0.15);
+      this.tone(70, t, 0.12, 'triangle', 0.18 + s * 0.1, 40);
+      for (let k = 0; k < 3; k++) this.tone(900 + Math.random() * 500, t + 0.05 + k * 0.05, 0.03, 'square', 0.02);
+    } else this.tone(60, t, 0.5, 'sawtooth', 0.05 + s * 0.03, 160);
+  }
+
+  /** Claw machine: the fairground ditty on boarding, the cable's whirr and a buzzer on knocks (it slips), the win
+   *  jingle on landings. */
+  claw(kind: 'hit' | 'land' | 'board' | 'air', strength: number): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const s = Math.min(1, strength);
+    if (kind === 'board') [659, 784, 659, 523, 587, 659].forEach((f, k) => this.tone(f, t + k * 0.11, 0.1, 'triangle', 0.06 + s * 0.02));
+    else if (kind === 'hit') {
+      this.tone(220, t, 0.6, 'sawtooth', 0.02 + s * 0.015, 330);
+      this.tone(110, t + 0.7, 0.3, 'square', 0.05 + s * 0.02);
+    } else if (kind === 'land') [784, 988, 1175, 1568].forEach((f, k) => this.tone(f, t + k * 0.08, 0.14, 'triangle', 0.06));
+    else this.tone(500, t, 0.3, 'triangle', 0.05, 900);
+  }
+
+  /** Piñatas: tissue paper crinkling and the clay pot's knock; a party blower in the air. */
+  paper(strength: number, blower = false): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const s = Math.min(1, strength);
+    for (let k = 0; k < 3 + Math.round(s * 3); k++) this.hiss(t + Math.random() * 0.25, 0.04 + Math.random() * 0.04, 3500, 5000, 2, 0.04 + s * 0.04);
+    this.tone(180, t, 0.08, 'triangle', 0.06 + s * 0.06, 140);
+    if (blower) (this.tone(440, t + 0.05, 0.45, 'sawtooth', 0.03, 520), this.tone(445, t + 0.05, 0.45, 'square', 0.015, 525));
+  }
+
+  /** Rolled rug: a soft, muffled fabric thump and a swish. */
+  rug(strength: number): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const s = Math.min(1, strength);
+    this.tone(85, t, 0.16, 'sine', 0.2 + s * 0.15, 55);
+    this.hiss(t + 0.02, 0.22, 700, 1500, 0.8, 0.05 + s * 0.06);
+  }
+
+  /** Popcorn machine: a run of little pops. */
+  popcorn(strength: number): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const s = Math.min(1, strength);
+    for (let k = 0; k < 3 + Math.round(s * 7); k++) {
+      const at = t + Math.random() * 0.4;
+      this.hiss(at, 0.02, 1800 + Math.random() * 1500, 900, 1.5, 0.12 + Math.random() * 0.08);
+      this.tone(600 + Math.random() * 300, at, 0.025, 'triangle', 0.04, 300);
+    }
+  }
+
+  /** Double bed: the bedsprings' creak (a wobbling squeak) and the mattress' soft thump. */
+  bedsprings(strength: number): void {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const s = Math.min(1, strength);
+    this.tone(70, t, 0.14, 'sine', 0.15 + s * 0.12, 50);
+    for (let k = 0; k < 1 + Math.round(s * 2); k++) {
+      const f = 520 + Math.random() * 120, at = t + 0.04 + k * 0.17;
+      this.tone(f, at, 0.12, 'sawtooth', 0.012 + s * 0.012, f * 1.35);
+      this.tone(f * 1.35, at + 0.08, 0.1, 'sawtooth', 0.01 + s * 0.01, f);
     }
   }
 
