@@ -1770,7 +1770,7 @@ const TOWN_MASK = (() => {
   return m;
 })();
 /** Town index at (x, z) or -1 (nearest grid vertex: ±2.3 m at the loop's edge). */
-export function townAt(x: number, z: number): number {
+function townAt(x: number, z: number): number {
   const i = Math.round((x + MAP_HALF) / CELL), j = Math.round((z + MAP_HALF) / CELL);
   if (i < 0 || j < 0 || i > GRID_N || j > GRID_N) return -1;
   return TOWN_MASK[i * S1 + j] - 1;

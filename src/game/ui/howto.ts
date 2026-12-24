@@ -86,7 +86,7 @@ function controlsHtml(): string {
     ${col('Control', !kbNow, [PAD.RT, PAD.LT, PAD.L, PAD.A + PAD.RB, PAD.Y, PAD.B, PAD.VIEW, PAD.VIEW + '<small>mantén</small>', PAD.DLR, '<small>—</small>', PAD.MENU])}
   </div>`;
 }
-const ROWS = ['Acelerar', 'Frenar y reversa', 'Girar', 'Derrapar (freno de mano)', 'Tomar el jalón', 'Pedir otro', 'Volver al camino', 'Enderezar', 'Cambiar estación de radio', 'Sonido', 'Pausa'];
+const ROWS = ['Acelerar', 'Frenar y reversa', 'Girar', 'Derrapar (freno de mano)', 'Tomar el jalón', 'Pedir otro', 'Volver al camino', 'Enderezar', 'Cambiar estación de radio', 'Silenciar la música', 'Pausa'];
 
 /** `first`: the very first launch (skip / ¡A jalar!); otherwise opened again from the pause or Ajustes (volver / listo). */
 export function howtoHtml(page: number, first: boolean): string {

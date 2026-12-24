@@ -14,7 +14,6 @@ export class Audio {
   private squealOsc!: OscillatorNode;
   private master!: GainNode;
   private noise!: AudioBuffer;
-  muted = false;
   /** Engine hum level. 0 = off (the user prefers hearing voices, skids and jumps only). */
   engineVolume = 0;
   // Mix buses (calibrated with the user): voices and coins on top, effects in the middle.
@@ -38,7 +37,7 @@ export class Audio {
     const ctx = new AudioContext();
     this.ctx = ctx;
     this.master = ctx.createGain();
-    this.master.gain.value = this.muted ? 0 : 0.6 * this.volume;
+    this.master.gain.value = 0.6 * this.volume;
     const comp = ctx.createDynamicsCompressor();
     // limiter only: high threshold so it doesn't add make-up gain to quiet sounds (the engine)
     comp.threshold.value = -2;
@@ -107,13 +106,9 @@ export class Audio {
 
   /** Overall level 0..1 (UI 2's settings; 1 = the calibrated mix). */
   volume = 1;
-  setMuted(m: boolean): void {
-    this.muted = m;
-    if (this.master) this.master.gain.value = m ? 0 : 0.6 * this.volume;
-  }
   setVolume(v: number): void {
     this.volume = v;
-    this.setMuted(this.muted);
+    if (this.master) this.master.gain.value = 0.6 * v;
   }
 
   /** The places' sound around the van (sea, townsfolk, el Estadio, parks, hilltops, roofs). */

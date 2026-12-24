@@ -7,7 +7,8 @@ import { MAMBO } from './mambo.ts';
 import { CUMBIA } from './cumbia.ts';
 import { ELECTRO } from './electro.ts';
 import { SURF } from './surf.ts';
+import { SKA } from './ska.ts';
 import { OLA } from './ola.ts';
 import { COCHERA } from './cochera.ts';
 
-export const SONGS: Song[] = [BAMBA, CUCARACHA, JARABE, MAMBO, CUMBIA, ELECTRO, SURF, OLA, COCHERA];
+export const SONGS: Song[] = [BAMBA, CUCARACHA, JARABE, MAMBO, CUMBIA, ELECTRO, SURF, SKA, OLA, COCHERA];

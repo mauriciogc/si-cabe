@@ -1,31 +1,27 @@
-// La radio (user 2026-12-24): one station per zone, picked by where the van is ('Automática'), or one fixed by the
-// player (N / pad d-pad ← →), or off. The menus play La Cochera, Modo Arcade's last 15 s Ola Grande from its chorus.
+// La radio (user 2026-12-24): 'Automática' plays the movidas shuffled, 2–3 min each (the player changes whenever
+// they like: N / pad d-pad ← → steps the dial to a fixed station, M mutes / unmutes the music only); a game starts on
+// a random one. No zone changes (user: "al final evitamos cambios"). The menus play La Cochera, Modo Arcade's last
+// 15 s Ola Grande from its chorus.
 // Two chips so a change crossfades; the layers follow the van (speed = drums and rhythm, a customer aboard = a
 // second voice). Exists before the audio starts (the HUD reads it); `attach` once there is an AudioContext.
 import { Chip } from './music/chip.ts';
 import { SONGS } from './music/songs/index.ts';
 import type { Song } from './music/song.ts';
-import { townAt } from '../sim/level.ts';
 
-/** Each town's song, as level.ts TOWNS: el Pueblo, el Mirador, el Malecón, el Centro, los Residenciales, el Barrio del Lago. */
-const TOWN_SONG = ['cucaracha', 'cumbia', 'bamba', 'mambo', 'electro', 'jarabe'];
-/** Outside the towns (la Sierra, the bridges, el Estadio, Plaza Marea…). */
-const OUTSIDE = 'surf';
+/** How long Automática keeps a song (s): random in [min, max]. */
+const SONG_TIME = [120, 180];
 const MENU = 'cochera';
 const RUSH = 'ola';
 const RUSH_SECTION = 'coro_sube';
 /** Seconds before the arcade clock runs out when the rush starts. */
 export const RUSH_AT = 15;
-/** The stations the player cycles through, in order (then off, then Automática). */
-const DIAL = ['bamba', 'cucaracha', 'cumbia', 'mambo', 'jarabe', 'electro', 'surf'];
+/** The stations the player cycles through, in order (then off, then Automática); Automática shuffles them. */
+const DIAL = ['bamba', 'cucaracha', 'cumbia', 'mambo', 'jarabe', 'electro', 'surf', 'ska'];
 /** Made-up frequencies, always the same per station. */
 const FREQ: Record<string, string> = {
-  bamba: '98.5', cucaracha: '91.3', cumbia: '95.1', mambo: '104.7', jarabe: '88.9', electro: '101.3', surf: '107.9', ola: '99.9', cochera: '93.7',
+  bamba: '98.5', cucaracha: '91.3', cumbia: '95.1', mambo: '104.7', jarabe: '88.9', electro: '101.3', surf: '107.9', ska: '102.5', ola: '99.9', cochera: '93.7',
 };
 const KEY = 'jalon.radio.v1';
-/** Seconds a new town must hold before its song comes in; how long off every town before la Sierra's. */
-const ENTER_HOLD = 2;
-const LEAVE_HOLD = 10;
 const FADE_OUT = 1.6;
 const FADE_IN = 1.2;
 /** The music's level in the mix (the effects bus is 1.0); quieter in the pause and the summary, under voices. */
@@ -37,8 +33,6 @@ const SPEED_FULL = 22; // m/s for the full drive layer
 export type RadioMode = 'auto' | 'off' | string;
 
 export interface RadioAt {
-  x: number;
-  z: number;
   speed: number;
   rider: boolean;
   /** the start screen / Mi cochera */
@@ -63,13 +57,14 @@ export class Radio {
   private chips: Chip[] = [];
   private cur = 0;
   private song: Song | null = null;
-  private town = -2;
-  private townT = 0;
-  private outT = 0;
-  private zone = OUTSIDE;
+  /** Automática's song and how long it has left (s); '' = pick one at the next game */
+  private pick = '';
+  private pickT = 0;
   private level = 1;
   private intensity = -1;
   private rider = false;
+  /** the dial's mode before M muted it */
+  private unmuted: RadioMode = 'auto';
 
   constructor() {
     try {
@@ -110,6 +105,17 @@ export class Radio {
     const ring: RadioMode[] = ['auto', ...DIAL, 'off'];
     const i = ring.indexOf(this.mode);
     this.mode = ring[(i + dir + ring.length) % ring.length];
+    this.save();
+  }
+
+  /** M: the music off / back to what the dial had. */
+  toggleMute(): void {
+    if (this.mode === 'off') this.mode = this.unmuted;
+    else (this.unmuted = this.mode), (this.mode = 'off');
+    this.save();
+  }
+
+  private save(): void {
     try {
       localStorage.setItem(KEY, this.mode);
     } catch {
@@ -137,14 +143,15 @@ export class Radio {
   }
 
   update(dt: number, at: RadioAt): void {
-    // where the van is: a town once it holds for a moment, the outside's song once off every town for a while
-    const t = townAt(at.x, at.z);
-    if (t !== this.town) (this.town = t), (this.townT = 0);
-    this.townT += dt;
-    this.outT = t >= 0 ? 0 : this.outT + dt;
-    if (t >= 0 && this.townT >= ENTER_HOLD) this.zone = TOWN_SONG[t] ?? OUTSIDE;
-    else if (t < 0 && this.outT >= LEAVE_HOLD) this.zone = OUTSIDE;
-    if (this.town === -2) this.zone = t >= 0 ? TOWN_SONG[t] : OUTSIDE;
+    if (at.menu) this.pick = '';
+    else if (this.mode === 'auto' && !at.hold && !at.rush && !at.quiet) {
+      this.pickT -= dt;
+      if (!this.pick || this.pickT <= 0) {
+        const pool = DIAL.filter((id) => id !== this.pick);
+        this.pick = pool[Math.floor(Math.random() * pool.length)];
+        this.pickT = SONG_TIME[0] + Math.random() * (SONG_TIME[1] - SONG_TIME[0]);
+      }
+    }
     if (!this.ctx) return;
 
     let want: string | null;
@@ -152,7 +159,7 @@ export class Radio {
     else if (at.menu) want = MENU;
     else if (at.hold) want = this.song?.id ?? null;
     else if (at.rush) want = RUSH;
-    else if (this.mode === 'auto') want = this.zone;
+    else if (this.mode === 'auto') want = this.pick || null;
     else want = this.mode;
     if (want !== (this.song?.id ?? null)) this.switchTo(want);
 
