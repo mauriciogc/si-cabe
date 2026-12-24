@@ -224,6 +224,21 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // the page itself: the network first (a new deploy shows on the first load), the saved copy when offline;
+  // everything else has its hash in the name: the saved copy first
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      caches.open(CACHE).then((c) =>
+        fetch(req)
+          .then((res) => {
+            if (res.ok) c.put(req, res.clone());
+            return res;
+          })
+          .catch(() => c.match(req, { ignoreSearch: true }).then((hit) => hit || c.match('./'))),
+      ),
+    );
+    return;
+  }
   e.respondWith(
     caches.open(CACHE).then((c) =>
       c.match(req, { ignoreSearch: true }).then((hit) =>
