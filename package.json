@@ -1,0 +1,29 @@
+{
+  "name": "si-cabe",
+  "version": "1.0.0",
+  "description": "¡Sí Cabe! Juego arcade de entregas en una camionetita por San Apretón.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "lab": "node scripts/lab.ts",
+    "check": "tsc -p .",
+    "build:pages": "tsc -p . && PAGES=1 vite build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@dimforge/rapier3d": "^0.21.0",
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "lil-gui": "^0.21.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4"
+  },
+  "private": true
+}

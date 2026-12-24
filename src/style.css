@@ -1,0 +1,49 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #f6e7d2; color: #3a2f2a; }
+canvas#game { display: block; width: 100vw; height: 100vh; outline: none; }
+#hud { position: fixed; inset: 0; pointer-events: none; }
+/* dev overlays (never in the shipped game): fps/coords line, fly help, zone map, the dev panel under the GPS */
+#stats { position: fixed; top: 270px; left: 20px; font: 12px ui-monospace, monospace; background: rgba(255,248,238,.85); padding: 6px 8px; border-radius: 8px; white-space: pre; pointer-events: none; }
+#hud .where { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); font: 12px ui-monospace, monospace; background: rgba(255,248,238,.85); padding: 4px 8px; border-radius: 8px; white-space: nowrap; }
+.fly-help { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); background: rgba(58,47,42,.85); color: #fff8ee; padding: 8px 14px; border-radius: 12px; font-size: 13px; display: none; pointer-events: none; }
+.fly-help.show { display: block; }
+/* dev clean fly (H): only the world */
+body.fly-clean > :not(#game) { display: none !important; }
+.zone-map { position: fixed; inset: 0; width: 100vw; height: 100vh; display: none; z-index: 50; cursor: pointer; }
+.zone-map.show { display: block; }
+body.dev .lil-gui.autoPlace { top: 76px; right: 20px; }
+
+/* dev pen */
+.pen-bar { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); display: none; gap: 6px; align-items: center; background: rgba(58,47,42,.9); color: #fff8ee; padding: 6px 10px; border-radius: 12px; font-size: 13px; z-index: 50; pointer-events: none; }
+.pen-bar.show { display: flex; }
+.pen-bar span { padding: 3px 9px; border-radius: 8px; border: 2px solid var(--c); }
+.pen-bar span.sel { background: var(--c); color: #fff; font-weight: 700; }
+.pen-bar em { font-style: normal; opacity: .8; margin-left: 6px; }
+.pen-labels div { position: fixed; transform: translate(-50%, -120%); background: var(--c); color: #fff; font: 700 12px system-ui; padding: 2px 7px; border-radius: 9px; pointer-events: none; white-space: nowrap; z-index: 40; }
+.pen-toast { position: fixed; left: 50%; top: 60px; transform: translateX(-50%); background: #2f7d4f; color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 14px; z-index: 60; }
+
+/* dev zone tool (src/dev-zones.ts) */
+.zone-panel { position: fixed; left: 14px; top: 90px; width: 230px; display: none; flex-direction: column; gap: 6px; background: rgba(58,47,42,.92); color: #fff8ee; padding: 12px; border-radius: 14px; font: 13px system-ui; z-index: 55; }
+.zone-panel.show { display: flex; }
+.zone-panel .zp-n { font-size: 26px; font-weight: 800; }
+.zone-panel .zp-n small { font-size: 13px; font-weight: 400; opacity: .8; }
+.zone-panel .zp-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin: 0 4px 0 6px; }
+.zone-panel .zp-key i:first-child { margin-left: 0; }
+.zone-panel .zp-help { opacity: .8; font-size: 12px; line-height: 1.4; }
+.zone-panel .zp-pend { color: #ffd27a; font-weight: 700; }
+.zone-panel .zp-ok { color: #9be3b0; }
+.zone-panel button { font: 600 13px system-ui; padding: 6px 8px; border: 0; border-radius: 9px; background: #fff8ee; color: #3a2f2a; cursor: pointer; }
+.zone-panel button[data-a="save"] { background: #22c55e; color: #fff; }
+/* dev bump tool (src/dev-bumps.ts) */
+.bump-panel { width: 280px; max-height: calc(100vh - 110px); overflow-y: auto; }
+.bump-panel .rp-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.bump-panel .rp-list button { font-weight: 500; padding: 3px 7px; background: rgba(255,248,238,.15); color: #fff8ee; }
+.bump-panel .rp-list button.sel { background: #22c55e; }
+.bump-panel i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--c); margin-right: 5px; }
+.bump-panel .rp-edit { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+.bump-panel .rp-edit label { display: flex; flex-direction: column; font-size: 11px; opacity: .9; }
+.bump-panel .rp-edit .wide { grid-column: 1 / -1; }
+.bump-panel input, .bump-panel select, .bump-panel textarea { box-sizing: border-box; width: 100%; min-width: 0; font: 13px system-ui; padding: 3px 5px; border: 0; border-radius: 6px; background: #fff8ee; color: #3a2f2a; }
+.bump-panel .rp-fl { font-size: 12px; line-height: 1.5; }
+/* the dev read-outs stay out of Mi cochera (user 2026-12-22) */
+body:has(.ui-garage) #stats, body:has(.ui-garage) #hud .where { display: none; }

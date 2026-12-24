@@ -1,0 +1,124 @@
+<!-- ¡Sí Cabe!'s loading screen, UI style A · Rótulo plano (user 2026-12-21): flat HTML + CSS + SVG, inlined into index.html
+     and dev.html by vite.config.ts (loaderScreen), so it shows before any script or the 3D engine loads. Layout (user 2026-12-23):
+     the red van centred, driving on the spot, a progress bar under her, the town's loading lines, the tips below. main.ts / dev.ts drive it with the real load:
+     jalonLoader.set(0..1), .done() (she speeds off right, the screen fades). -->
+<div id="jl" role="progressbar" aria-label="Cargando" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+<style>
+@font-face{font-family:'Shrikhand';src:url(/src/game/ui/fonts/shrikhand.woff2) format('woff2');font-display:block}
+@font-face{font-family:'Barlow Condensed';font-weight:800;src:url(/src/game/ui/fonts/barlow800.woff2) format('woff2');font-display:block}
+@font-face{font-family:'Barlow Condensed';font-weight:600;src:url(/src/game/ui/fonts/barlow600.woff2) format('woff2');font-display:block}
+#jl{position:fixed;inset:0;z-index:50;background:#0e4f56;overflow:hidden;transition:opacity .5s ease .35s;font:800 calc(100vh/72*2) 'Barlow Condensed',sans-serif;color:#fff8e8;--r:calc(100vh/72)}
+#jl.out{opacity:0;pointer-events:none}
+#jl .car{position:absolute;left:50%;top:calc(var(--r)*20);width:calc(var(--r)*26);margin-left:calc(var(--r)*-13);transition:transform .35s ease-out}
+#jl .van{display:block;width:100%;height:auto;animation:jl-bob .32s ease-in-out infinite alternate}
+#jl .wheel{transform-box:fill-box;transform-origin:50% 50%;animation:jl-spin .45s linear infinite}
+#jl .bear{transform-box:fill-box;transform-origin:50% 100%;animation:jl-wob .9s ease-in-out infinite alternate}
+#jl .speed{position:absolute;left:calc(var(--r)*-5);top:52%;width:calc(var(--r)*4.4)}
+#jl .speed i{display:block;height:calc(var(--r)*.9);margin-bottom:calc(var(--r)*1.1);border-radius:calc(var(--r)*.45);background:#7fdcd4;animation:jl-speed .5s ease-in-out infinite alternate}
+#jl .speed i+i{width:80%;margin-left:-30%;animation-delay:.25s}
+#jl .bar{position:absolute;left:50%;top:calc(var(--r)*39);width:calc(var(--r)*60);height:calc(var(--r)*1.6);margin-left:calc(var(--r)*-30);border-radius:calc(var(--r)*.8);background:#2b6f73;overflow:hidden}
+#jl .bar i{display:block;height:100%;width:0;border-radius:inherit;background:#f9c23c;transition:width .3s ease-out}
+#jl .state{position:absolute;left:0;right:0;top:calc(var(--r)*44);text-align:center;font:400 calc(var(--r)*3.4) Shrikhand,serif;color:#f9c23c;white-space:nowrap;text-shadow:.07em .08em 0 #3a2f2a}
+#jl .tip{position:absolute;left:0;right:0;top:calc(var(--r)*53);text-align:center;font-weight:600;font-size:calc(var(--r)*2.3);letter-spacing:.02em;color:#fff8e8;white-space:nowrap}
+#jl kbd{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;padding:0 .3em;margin:0 .15em;border-radius:.28em;vertical-align:middle;font:inherit;line-height:1;color:#3a2f2a;background:#fff8e8;border:.11em solid #3a2f2a;box-shadow:0 .14em 0 #3a2f2a}
+#jl .pb{display:inline-flex;align-items:center;justify-content:center;gap:.3em;margin:0 .15em;vertical-align:middle}
+#jl .pb i{display:inline-flex;align-items:center;justify-content:center;height:1.4em;min-width:1.9em;padding:0 .35em;border-radius:.7em .7em .3em .3em;font-style:normal;font-size:.8em;color:#fff;background:#2b2b31;border:.11em solid #3a2f2a}
+#jl .pb i.sys{border-radius:.7em;font-size:1em}#jl .pb svg{width:.9em;height:.9em}
+body[data-input='pad'] #jl kbd,#jl .pb{display:none}body[data-input='pad'] #jl .pb{display:inline-flex}
+#jl .tip b{color:#f9c23c;text-transform:uppercase;letter-spacing:.14em;margin-right:.6em;font-size:.75em}
+#jl.go .car{transition:transform .75s cubic-bezier(.55,0,.9,.35)}
+#jl.go .van{animation-duration:.18s}#jl.go .wheel{animation-duration:.16s}
+@keyframes jl-bob{from{transform:translateY(0)}to{transform:translateY(-2%)}}
+@keyframes jl-spin{to{transform:rotate(360deg)}}
+@keyframes jl-wob{from{transform:rotate(-7deg) scaleY(.97)}to{transform:rotate(6deg) scaleY(1.03)}}
+@keyframes jl-speed{from{transform:translateX(0);opacity:.5}to{transform:translateX(-35%);opacity:1}}
+@media (prefers-reduced-motion:reduce){#jl *{animation:none!important}}
+</style>
+<div class="car"><div class="speed"><i></i><i></i></div>
+<svg class="van" viewBox="0 0 200 120" aria-hidden="true">
+  
+  <g class="bear">
+    <circle cx="44" cy="26" r="6" fill="#b9773e"/><circle cx="68" cy="26" r="6" fill="#b9773e"/><circle cx="44" cy="26" r="3" fill="#f1c79a"/><circle cx="68" cy="26" r="3" fill="#f1c79a"/>
+    <ellipse cx="56" cy="56" rx="17" ry="14" fill="#c98547"/><ellipse cx="56" cy="58" rx="9" ry="8" fill="#f1c79a"/>
+    <circle cx="56" cy="36" r="14" fill="#d89a5a"/><ellipse cx="57" cy="41" rx="6.5" ry="5" fill="#f6e3c4"/>
+    <circle cx="57" cy="39" r="2.2" fill="#3a2a22"/><circle cx="51" cy="33" r="2" fill="#3a2a22"/><circle cx="62.5" cy="33" r="2" fill="#3a2a22"/>
+    <path d="M53 44 q4 3 8 0" stroke="#3a2a22" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <path d="M46 48 l10 4 10 -4" stroke="#f56b60" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+  <path d="M22 64 L52 46 M92 64 L62 46" stroke="#fff0d9" stroke-width="2.6" stroke-linecap="round"/>
+  
+  <path d="M12 60 H102 V86 H18 Q12 86 12 80Z" fill="#f56b60"/>
+  <rect x="12" y="58" width="90" height="5" rx="2.5" fill="#e5b77e"/>
+  <path d="M18 70 H96" stroke="#d95148" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="22" cy="64.5" r="1.8" fill="#fff0d9"/><circle cx="92" cy="64.5" r="1.8" fill="#fff0d9"/>
+  <rect x="9" y="62" width="5" height="14" rx="2" fill="#c93630"/><rect x="10.3" y="64" width="2.4" height="3" rx="1" fill="#fff"/>
+  
+  <path d="M100 88 V40 Q100 32 108 32 H146 Q156 32 160 42 L166 56 H184 Q192 56 193 66 V86 Q193 90 188 90 H100Z" fill="#f56b60"/>
+  <rect x="96" y="26" width="64" height="9" rx="4.5" fill="#fff0d9"/>
+  <path d="M106 37 H142 Q150 37 153 44 L158 56 H106Z" fill="#a8d5df"/>
+  
+  <circle cx="132" cy="46" r="6.5" fill="#f1c79a"/><path d="M125 45 Q126 37 133 37 Q140 37 140 43 Z" fill="#4a3020"/>
+  <circle cx="148" cy="52" r="5" fill="none" stroke="#383536" stroke-width="2.2"/>
+  <path d="M100 64 H164" stroke="#d95148" stroke-width="2.4" stroke-linecap="round"/>
+  <rect x="104" y="68" width="10" height="3" rx="1.5" fill="#fff0d9"/>
+  
+  <circle cx="185" cy="66" r="6.5" fill="#fff0d9"/><circle cx="185" cy="66" r="4.6" fill="#ffe6a5"/><circle cx="183.6" cy="64.6" r="1.4" fill="#fff"/>
+  <rect x="188" y="74" width="5" height="7" rx="2" fill="#383536"/>
+  
+  <path d="M28 90 A20 20 0 0 1 68 90" fill="#d95148"/><path d="M132 90 A20 20 0 0 1 172 90" fill="#d95148"/>
+  <rect x="4" y="82" width="22" height="9" rx="4.5" fill="#fff0d9"/><rect x="176" y="82" width="22" height="9" rx="4.5" fill="#fff0d9"/>
+  
+  <g class="wheel"><circle cx="48" cy="92" r="15" fill="#383536"/><circle cx="48" cy="92" r="8" fill="#fff0d9"/><circle cx="48" cy="92" r="3" fill="#d9c7a6"/><rect x="46.6" y="80" width="2.8" height="4" rx="1.2" fill="#5a5556"/></g>
+  <g class="wheel"><circle cx="152" cy="92" r="15" fill="#383536"/><circle cx="152" cy="92" r="8" fill="#fff0d9"/><circle cx="152" cy="92" r="3" fill="#d9c7a6"/><rect x="150.6" y="80" width="2.8" height="4" rx="1.2" fill="#5a5556"/></g>
+  
+  <g transform="translate(124 74)"><path d="M-5 0 A5 5 0 0 1 5 0Z" fill="#f9c23c"/><path d="M-6 2.5 q3 -2 6 0 t6 0" stroke="#fff0d9" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>
+</svg>
+</div>
+<div class="bar"><i></i></div>
+<div class="state">Pintando el pueblo…</div>
+<div class="tip"><b>Consejo</b><span>El oso va amarrado: se zangolotea, pero nunca se cae.</span></div>
+<script>
+(function () {
+  var el = document.getElementById('jl'), car = el.querySelector('.car'), fill = el.querySelector('.bar i'), p = 0;
+  // what the town is doing while it loads: one message per stretch of the progress, in order
+  var STEPS = ['Inflando las llantas', 'Echándole agua al radiador', 'Llenando el mar', 'Pintando el pueblo', 'Sembrando jacarandas',
+    'Pintando las cebras', 'Levantando el Estadio Bahía', 'Abriendo los puestos de elotes', 'Colgando el papel picado',
+    'Encendiendo el faro', 'Girando la rueda de la fortuna', 'Despertando al gato del sofá', 'Amarrando el oso', 'Midiendo si sí cabe'];
+  var TIPS = ['El oso va amarrado: se zangolotea, pero nunca se cae.', 'Entre más tiempo en el aire, más propina.',
+    'Los derrapes también dejan propina.', 'Pasa rozando un coche a más de 110 y te ganas el ¡Rozón!',
+    'Llega antes de tiempo: +30 % y un cliente feliz.', 'Si llegas muy tarde, el cliente se baja… y no paga.',
+    'La brújula de arriba siempre apunta a dónde vas.', '¿No te late ningún viaje? Pide otros con [Q].',
+    '¿Te saliste del camino? [T] te regresa.', '¿Volcaste? [R] te endereza.', 'En Libre no hay reloj: pasea a tu ritmo.',
+    'La lámpara se columpia: frena suave.', 'El gato del sofá tiene opiniones sobre cómo manejas.',
+    'Faroles, puestos y mesitas se tumban. Nadie te los cobra.', 'Lo que ganas en cada turno se queda en tu cartera.',
+    '¿Que si cabe? ¡Sí cabe! Todo cabe sabiéndolo acomodar.', 'Un refri, un pastel de tres pisos, una pecera… ¿sí cabe? Sí cabe.'];
+  var state = el.querySelector('.state'), tip = el.querySelector('.tip span'), shown = -1, ti = Math.floor(Math.random() * TIPS.length);
+  // [K] = the key as the menus' key cap, and the pad's button beside it (ui.css shows only the last-used device's)
+  var VIEW = '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="9" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/><rect x="9" y="10" width="11" height="9" rx="1.5" fill="#2b2b31" stroke="#fff" stroke-width="2"/></svg>';
+  var PADK = { Q: '<i>LB</i>', T: '<i class="sys">' + VIEW + '</i>', R: 'mantén <i class="sys">' + VIEW + '</i>' };
+  function keys(t) { return t.replace(/\[(\w)\]/g, function (_, k) { return '<kbd>' + k + '</kbd><span class="pb">' + PADK[k] + '</span>'; }); }
+  tip.innerHTML = keys(TIPS[ti]);
+  var tipTimer = setInterval(function () { ti = (ti + 1 + Math.floor(Math.random() * (TIPS.length - 1))) % TIPS.length; tip.innerHTML = keys(TIPS[ti]); }, 4200);
+  window.jalonLoader = {
+    set: function (v) {
+      if (!(v > p)) return;
+      p = Math.min(1, v);
+      fill.style.width = p * 100 + '%';
+      var k = p >= 0.97 ? STEPS.length : Math.min(STEPS.length - 1, Math.floor(p * STEPS.length));
+      if (k !== shown) { shown = k; state.textContent = k === STEPS.length ? '¡Ya casi! Súbele al radio…' : STEPS[k] + '…'; }
+      el.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+    },
+    /** La Chiquita speeds off to the right and the screen fades; then it's gone. `then` runs as the fade starts. */
+    done: function (then) {
+      this.set(1);
+      el.classList.add('go');
+      car.style.transform = 'translateX(' + (innerWidth + 200) + 'px)';
+      el.classList.add('out');
+      setTimeout(function () { if (then) then(); }, 350);
+      setTimeout(function () { clearInterval(tipTimer); el.remove(); }, 1000);
+    },
+  };
+  window.jalonLoader.set(0.04);
+})();
+</script>
+</div>

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>¡Sí Cabe! · vitrina</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #fbf1dc; }
+    #game { width: 100vw; height: 100vh; display: block; }
+    #hud { position: fixed; left: 12px; top: 10px; font: 600 14px ui-rounded, system-ui, sans-serif; color: #1f5f5e; background: #fff8eacc; padding: 6px 10px; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <canvas id="game" tabindex="0"></canvas>
+  <div id="hud"></div>
+  <script type="module" src="/src/models.ts"></script>
+</body>
+</html>

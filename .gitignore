@@ -1,0 +1,17 @@
+# The game's source goes up (GitHub Pages builds it with Actions); ideas, notes, shots and tests stay on this Mac.
+node_modules/
+dist/
+.DS_Store
+*.md
+# The repo's front page (and its pictures in readme/) does go up.
+!README.md
+# And its developer notes.
+!DESARROLLO.md
+.impeccable/
+.claude/
+.sketch/
+.review/
+.perf/
+.audit/
+# Design references and notes (docs/ref pictures included)
+docs/

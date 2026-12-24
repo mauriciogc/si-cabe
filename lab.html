@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>¡Sí Cabe! · lab</title>
+  <style>
+    body { font-family: ui-rounded, system-ui, sans-serif; background: #fff8ee; color: #3a2f2a; margin: 32px; }
+    table { border-collapse: collapse; margin-top: 16px; }
+    td, th { padding: 8px 14px; border-bottom: 1px solid #ead9c2; text-align: left; font-size: 14px; }
+    .ok { color: #2f8f5b; font-weight: 800; } .fail { color: #d9483b; font-weight: 800; }
+    .note { opacity: .6; font-size: 12px; }
+    button { font: inherit; padding: 8px 16px; border-radius: 10px; border: 0; background: #ff6b5a; color: #fff; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Lab de manejo</h1>
+  <p>Corre pruebas automáticas del carro con el tuning guardado en <a href="dev.html">dev</a> (o el default).</p>
+  <button id="run">Correr pruebas</button> <span id="status"></span>
+  <table id="out"></table>
+  <script type="module" src="/src/labPage.ts"></script>
+</body>
+</html>
