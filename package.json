@@ -10,8 +10,8 @@
     "build:pages": "tsc -p . && PAGES=1 vite build"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Mauricio García",
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "@dimforge/rapier3d": "^0.21.0",

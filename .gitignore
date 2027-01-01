@@ -5,13 +5,17 @@ dist/
 *.md
 # The repo's front page (and its pictures in readme/) does go up.
 !README.md
-# And its developer notes.
-!DESARROLLO.md
+# And the public documents, in two languages.
+!docs/es/*.md
+!docs/en/*.md
 .impeccable/
 .claude/
 .sketch/
 .review/
 .perf/
 .audit/
-# Design references and notes (docs/ref pictures included)
-docs/
+# Design references and notes (docs/ref pictures included); only the public documents and their pictures go up.
+docs/*
+!docs/es/
+!docs/en/
+!docs/img/
