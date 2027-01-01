@@ -22,7 +22,7 @@ Todo lo que tiene ¡Sí Cabe! y por qué está ahí. Para conocer el juego, ve e
 - **Chocar cuesta, pero no te saca.** Pierdes la racha de propinas y algo de tiempo.
 - **Todo cabe.** Entre más grande se vea la cosa en la camionetita, mejor.
 - **El pueblo es para aprendérselo.** Cada lugar tiene nombre y una forma que se reconoce de lejos.
-- **Nada de afuera.** Los modelos, los sonidos y la música están hechos con código.
+- **Todo hecho con código.** Los modelos, la música y los sonidos; los efectos, con la Sound Machine de neobenjax.
 
 ## Un jalón, paso a paso
 
@@ -119,6 +119,7 @@ No hay un solo archivo de audio: todo se arma al momento.
 
 - **Cada zona tiene su estación**, con canciones al estilo de 16 bits: La Cucaracha en el Pueblo, El Jarabe Tapatío en el Barrio del Lago, Son del Malecón, Mambo del Centro, Cumbia del Mirador, Electro de los Residenciales y Surf de la Sierra. Así sabes dónde andas sin ver el mapa.
 - **Ola Grande** suena en los últimos 15 segundos del Arcade, para apretar.
+- **Los efectos** (choques, aterrizajes, monedas, voces y lo que suena en cada objeto) están hechos con la [Sound Machine](https://neobenjax.github.io/sound-machine-generator/) de [neobenjax](https://github.com/neobenjax). ¡Gracias!
 - **El pueblo también suena:** el mar, la gente, el estadio, los pájaros y el eco del túnel.
 
 ## Lo que se quitó

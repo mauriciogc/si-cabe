@@ -52,7 +52,7 @@ The game itself is in Spanish.
 | [Rapier](https://rapier.rs) | Physics |
 | [Vite](https://vite.dev) | Building and testing the game |
 | [Web Audio](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API) | Every sound and all the music, made on the spot |
-| [Sound Machine](https://neobenjax.github.io/sound-machine-generator/) by [neobenjax](https://github.com/neobenjax) | The format of the sound effects. Thank you! |
+| [Sound Machine](https://neobenjax.github.io/sound-machine-generator/) by [neobenjax](https://github.com/neobenjax) | The sound effects: crashes, coins, voices and those of each item |
 | [GitHub Pages](https://pages.github.com) | Publishing it |
 
 ## Who made it
@@ -63,6 +63,8 @@ The game itself is in Spanish.
     <td align="center" valign="bottom" width="340"><img src="../img/claude.webp" alt="Claude as a pickup truck" width="260"><br><b><a href="https://claude.com/claude-code">Claude</a></b><br>The code, the models, the sounds and the testing</td>
   </tr>
 </table>
+
+<p align="center"><b>Thanks to <a href="https://github.com/neobenjax">neobenjax</a></b>: the game's sound effects are made with their <a href="https://neobenjax.github.io/sound-machine-generator/">Sound Machine</a>.</p>
 
 ## Index
 

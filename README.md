@@ -50,7 +50,7 @@ Te llega un jalón: una tarjeta con el destino. Si lo tomas, ve por el cliente y
 | [Rapier](https://rapier.rs) | La física |
 | [Vite](https://vite.dev) | Armar y probar el juego |
 | [Web Audio](https://developer.mozilla.org/es/docs/Web/API/Web_Audio_API) | Todos los sonidos y la música, hechos al momento |
-| [Sound Machine](https://neobenjax.github.io/sound-machine-generator/) de [neobenjax](https://github.com/neobenjax) | El formato de los efectos de sonido. ¡Gracias! |
+| [Sound Machine](https://neobenjax.github.io/sound-machine-generator/) de [neobenjax](https://github.com/neobenjax) | Los efectos de sonido: choques, monedas, voces y los de cada objeto |
 | [GitHub Pages](https://pages.github.com) | Publicarlo |
 
 ## Quiénes lo hicimos
@@ -61,6 +61,8 @@ Te llega un jalón: una tarjeta con el destino. Si lo tomas, ve por el cliente y
     <td align="center" valign="bottom" width="340"><img src="docs/img/claude.webp" alt="Claude hecho camioneta" width="260"><br><b><a href="https://claude.com/claude-code">Claude</a></b><br>El código, los modelos, los sonidos y las pruebas</td>
   </tr>
 </table>
+
+<p align="center"><b>Gracias a <a href="https://github.com/neobenjax">neobenjax</a></b>: los efectos de sonido del juego están hechos con su <a href="https://neobenjax.github.io/sound-machine-generator/">Sound Machine</a>.</p>
 
 ## Índice
 

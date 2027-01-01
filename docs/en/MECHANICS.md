@@ -22,7 +22,7 @@ Everything in ¡Sí Cabe! and why it's there. To get to know the game, see the [
 - **Crashing costs you, but doesn't put you out.** You lose your tip streak and a bit of time.
 - **Everything fits.** The bigger the thing looks on the little truck, the better.
 - **The town is there to be learned.** Every place has a name and a shape you can recognize from afar.
-- **Nothing from outside.** The models, the sounds and the music are made with code.
+- **Everything made with code.** The models, the music and the sounds; the effects, with the Sound Machine by neobenjax.
 
 ## A job, step by step
 
@@ -119,6 +119,7 @@ There isn't a single audio file: everything is made on the spot.
 
 - **Each area has its own station**, with 16-bit style songs: La Cucaracha in el Pueblo, El Jarabe Tapatío in el Barrio del Lago, Son del Malecón, Mambo del Centro, Cumbia del Mirador, Electro de los Residenciales and Surf de la Sierra. That way you know where you are without looking at the map.
 - **Ola Grande** plays in the last 15 seconds of Arcade, to add pressure.
+- **The effects** (crashes, landings, coins, voices and the sound of each item) are made with the [Sound Machine](https://neobenjax.github.io/sound-machine-generator/) by [neobenjax](https://github.com/neobenjax). Thank you!
 - **The town makes sounds too:** the sea, the people, the stadium, the birds and the echo in the tunnel.
 
 ## What was removed

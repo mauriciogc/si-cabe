@@ -38,7 +38,7 @@ Every push to `main` publishes it to GitHub Pages. In your copy of the repo, tur
 
 ## Sound
 
-- **The effects** are recipes in the format of the [Sound Machine](https://neobenjax.github.io/sound-machine-generator/) by [neobenjax](https://github.com/neobenjax): layers of tone, noise or FM described in `sounds.ts`, which `sfx.ts` plays in the game.
+- **The effects** are recipes in the format of the [Sound Machine](https://neobenjax.github.io/sound-machine-generator/) by [neobenjax](https://github.com/neobenjax): layers of tone, noise or FM described in `sounds.ts`, which `sfx.ts` plays in the game. That player is also based on theirs.
 - **To fine-tune them**, `node scripts/sound-machine.ts <session> <name> --save` sends a recipe to the Sound Machine open in the browser. It needs its repo next to this one, or `SM_DIR`.
 - **Skids, ambience and the radio** follow the game live and have their own code.
 

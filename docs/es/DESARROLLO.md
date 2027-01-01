@@ -38,7 +38,7 @@ Cada push a `main` lo publica en GitHub Pages. En tu copia del repo, actívalo u
 
 ## Sonido
 
-- **Los efectos** son recetas en el formato de la [Sound Machine](https://neobenjax.github.io/sound-machine-generator/) de [neobenjax](https://github.com/neobenjax): capas de tono, ruido o FM descritas en `sounds.ts`, que `sfx.ts` toca en el juego.
+- **Los efectos** son recetas en el formato de la [Sound Machine](https://neobenjax.github.io/sound-machine-generator/) de [neobenjax](https://github.com/neobenjax): capas de tono, ruido o FM descritas en `sounds.ts`, que `sfx.ts` toca en el juego. Ese reproductor también parte del suyo.
 - **Para afinarlas**, `node scripts/sound-machine.ts <sesión> <nombre> --save` manda una receta a la Sound Machine abierta en el navegador. Necesita su repo junto a este, o `SM_DIR`.
 - **El derrape, el ambiente y la radio** siguen al juego en vivo y tienen su propio código.
 
